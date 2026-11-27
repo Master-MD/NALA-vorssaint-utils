@@ -457,6 +457,13 @@ struct MenuPanelView: View {
 
     private var footer: some View {
         HStack(spacing: 8) {
+            footerButton("NALA Hub",
+                         systemImage: "sparkles",
+                         horizontalPadding: 7) {
+                appDelegate()?.closePopover()
+                NALAHubWindowController.shared.show()
+            }
+
             footerButton(l10n.s.panelSettings,
                          systemImage: "gearshape",
                          horizontalPadding: 7) {

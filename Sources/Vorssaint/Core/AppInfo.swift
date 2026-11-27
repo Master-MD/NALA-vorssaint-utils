@@ -5,13 +5,13 @@ import Foundation
 
 /// Static identity of the app, shared by UI, notifications and tooling.
 enum AppInfo {
-    static let name = "Vorssaint"
-    static let copyright = "© 2026 Vorssaint"
-    static let websiteURL = URL(string: "https://vorssaint.com")!
-    static let repositoryURL = URL(string: "https://github.com/vorssaint/vorssaint-utils")!
-    static let coffeeURL = URL(string: "https://buymeacoffee.com/vorssaint")!
-    static let discordURL = URL(string: "https://discord.gg/M6BwWH4BJp")!
-    static let socialURL = URL(string: "https://x.com/vorssaint")!
+    static let name = "NALA Deck"
+    static let copyright = "© 2026 NALA / NoFoCuS Digital Works · Based on Vorssaint (GPL-3.0-or-later)"
+    static let websiteURL = URL(string: "https://github.com/Master-MD/NALA-vorssaint-utils")!
+    static let repositoryURL = URL(string: "https://github.com/Master-MD/NALA-vorssaint-utils")!
+    static let coffeeURL = URL(string: "https://github.com/Master-MD/NALA-vorssaint-utils")!
+    static let discordURL = URL(string: "https://github.com/Master-MD/NALA-vorssaint-utils/discussions")!
+    static let socialURL = URL(string: "https://github.com/Master-MD")!
 
     /// The bundle version. The fallback only applies to the bare binary
     /// (e.g. `--selftest`), never the shipped app, which reads its Info.plist.

@@ -1,11 +1,11 @@
 // swift-tools-version:5.9
 // SPDX-License-Identifier: GPL-3.0-or-later
-// Copyright (C) 2026 Vorssaint
+// Copyright (C) 2026 NALA / NoFoCuS Digital Works · Based on Vorssaint
 
 import PackageDescription
 
 let package = Package(
-    name: "Vorssaint",
+    name: "NALADeck",
     platforms: [.macOS(.v14)],
     targets: [
         .systemLibrary(
@@ -20,14 +20,18 @@ let package = Package(
             name: "VMStatisticsCompat",
             path: "Sources/VMStatisticsCompat"
         ),
+        .systemLibrary(
+            name: "NALACoreBridge",
+            path: "Sources/NALACoreBridge"
+        ),
         .target(
             name: "RecorderGIFCodec",
             path: "Sources/RecorderGIFCodec",
             sources: ["RecorderGIFCodec.c", "vendor/cgif/cgif_raw.c"]
         ),
         .executableTarget(
-            name: "Vorssaint",
-            dependencies: ["VMStatisticsCompat", "HIDEventSystem", "CoreAudioTapCompat", "RecorderGIFCodec"],
+            name: "NALADeck",
+            dependencies: ["VMStatisticsCompat", "HIDEventSystem", "CoreAudioTapCompat", "NALACoreBridge", "RecorderGIFCodec"],
             path: "Sources/Vorssaint"
         )
     ]

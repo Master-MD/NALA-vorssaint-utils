@@ -3,6 +3,8 @@ build/
 dist/
 .build/
 *.dmg
+rust/*/target/
+rust/target/
 
 # Signing material: never commit private keys or notary credentials
 *.p12

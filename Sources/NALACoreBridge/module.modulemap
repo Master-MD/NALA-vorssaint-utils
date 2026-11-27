@@ -1,0 +1,4 @@
+module NALACoreBridge [system] {
+    header "include/nala_deck_core.h"
+    export *
+}

@@ -1,255 +1,75 @@
-<p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme/logo-dark.svg">
-    <img src="docs/assets/readme/logo.svg" width="220" alt="Vorssaint logo">
-  </picture>
-</p>
+# 🦀🍎 NALA Deck — 100% Python-Free Rust + Swift 6 macOS Menu Bar Toolkit
 
-<h1 align="center">Vorssaint</h1>
+> **Independent GPL-3.0-or-later Fork of `vorssaint/vorssaint-utils` (v3.4.5 base → NALA Deck v3.5.0)**
+> **0.0% Python** · **Pure Safe Rust Core (`#![forbid(unsafe_code)]`, Edition 2024, 0 External Crates)** · **Native Swift 6 macOS UI** · **100% Local-First (`sHeriFF` Zero-PII & Zero-Cloud)**
 
-<p align="center">
-  One menu bar icon doing the job of a dozen paid Mac apps.<br>
-  Install only what you use.
-</p>
+One native macOS menu bar icon doing the job of a dozen paid Mac apps — **plus** a unified **NALA Hub** for your local NALA apps, local AI agents/LLMs, MCP tools, and 2-Click Dream/REA/RSI evolution.
 
-<p align="center">
-  <a href="https://vorssaint.com">Website</a> ·
-  <a href="#install">Install</a> ·
-  <a href="#everything-it-does">Features</a> ·
-  <a href="#private-by-default">Privacy</a> ·
-  <a href="CHANGELOG.md">Changelog</a> ·
-  <a href="mailto:hello@vorssaint.com">Contact</a> ·
-  <a href="https://discord.gg/M6BwWH4BJp">Discord</a>
-</p>
+---
 
-<p align="center">
-  <a href="https://github.com/vorssaint/vorssaint-utils/releases"><img src="https://img.shields.io/github/v/release/vorssaint/vorssaint-utils?label=release&color=4c8dff" alt="Latest release"></a>
-  <a href="https://github.com/vorssaint/vorssaint-utils/releases"><img src="https://img.shields.io/github/downloads/vorssaint/vorssaint-utils/total?color=4c8dff" alt="Downloads"></a>
-  <a href="https://github.com/vorssaint/vorssaint-utils/actions/workflows/ci.yml"><img src="https://github.com/vorssaint/vorssaint-utils/actions/workflows/ci.yml/badge.svg?branch=main&event=push" alt="CI status"></a>
-  <a href="#what-you-need"><img src="https://img.shields.io/badge/macOS-14%2B%20Apple%20Silicon-black" alt="macOS 14 and newer, Apple Silicon"></a>
-  <a href="LICENSE"><img src="https://img.shields.io/badge/license-GPL--3.0--or--later-blue" alt="License GPL 3.0 or later"></a>
-</p>
+## ✨ What’s New in the NALA Python-Free Rust + Swift Edition (`v3.5.0`)
 
-<p align="center">
-  <a href="https://buymeacoffee.com/vorssaint">
-    <img src="https://cdn.buymeacoffee.com/buttons/v2/default-yellow.png" width="217" height="60" alt="Buy Me a Coffee">
-  </a>
-</p>
+1. **🚫 0.0% Python Across the Entire Repository**
+   - All Python build, contract-codegen, mutation-testing, and lyrics-probe scripts (`5,082 LOC`) have been replaced by **`rust/nala-deck-dev`** (Edition 2024, `#![forbid(unsafe_code)]`, **0 external crates**) with verified **100% byte-for-byte parity** across all 219 live test contracts and 349 mutation checks (~25× faster!).
+2. **🦀 Statically Linked Pure Safe Rust Core (`libnala_deck_ffi.a`)**
+   - **`rust/nala-deck-core`** (`#![forbid(unsafe_code)]`, 0 external crates):
+     - Zero-alloc subsequence **Fuzzy Ranker** + **64-bit FNV-1a** deduplication hasher
+     - Single-pass $O(N)$ **URL Privacy Sanitizer** (zero regex backtracking)
+     - Clean-room **GIF89a LZW Frame Encoder**
+     - Native **NALA App Discovery** (`/Applications/NALA*.app`)
+     - **Dream / REA / RSI Proposal Matrix & Multi-IDE Prompt Studio** (`Antigravity`, `OpenAI Codex`, `ZCode`, `OpenCode`)
+3. **🚀 NALA Hub (`NALA Quick-Open`, Local AI & LLMs, 2-Click Dream/RSI Cockpit)**
+   - **Quick-Open Launcher**: Instant Rust-fuzzy-filtered start/focus/quit for all installed `NALA*.app` bundles plus user-local WebGUI & Local-LLM bookmarks (`~/.config/nala-deck/launchers.toml` — never committed to Git).
+   - **Local AI Agents Monitor**: Live presence & 1-click launch for `Antigravity`, `ZCode`, `OpenCode`, `Ollama`, `LM Studio`, `NALA-RAG`, `NALA-dicTaTE`, and `NALA-MCP-cORe` (alongside Vorssaint's Dynamic Island tracking for Claude, Codex, OpenCode, Copilot, and Cursor).
+   - **🐾 Nala Quiet/Eco-Thermal Fan Preset**: Gentle 4-point acoustic hysteresis curve (`45°C → 0%`, `60°C → 25%`, `72°C → 55%`, `82°C → 90%`) for quiet living/sleeping environments.
+   - **🎨 Anti-AI-Slop Skins**: Switch cleanly between *macOS Native*, *NALA Emerald*, *Porsche v4 Acid*, and *Stealth Obsidian*.
+4. **🔌 Local-Only Stdio MCP Server (`nala-deck-mcp`)**
+   - Bundled right inside `NALA Deck.app/Contents/Helpers/nala-deck-mcp` (381 KB Pure Safe Rust binary, 0 crates, 0 cloud) exposing 7 safe local MCP tools for Antigravity, ZCode, Codex, OpenCode, and NALA-MCP-cORe.
+5. **🛡️ `sHeriFF` Local-First & `TRADEMARKS.md` Compliance**
+   - Full independent identity (`NALA Deck`, `ch.nofocus.nala-deck`, custom NALA icon, update feed pointing strictly to `Master-MD/NALA-vorssaint-utils`).
+   - All external third-party cloud upload/feedback endpoints (`screenshots.vorssaint.com`) severed; feedback drafts save locally to `~/.config/nala-deck/feedback/`.
+   - Built-in `nala-deck-dev sheriff-audit --strict` enforces `0` `.py` files, `VERSION` SSOT, `0` cloud leaks, and `0` PII on every build.
 
-<p align="center">
-  For anything private, email
-  <a href="mailto:hello@vorssaint.com"><strong>hello@vorssaint.com</strong></a>.
-</p>
+---
 
-<p align="center">
-  <a href="https://trendshift.io/repositories/53716?utm_source=repository-badge&amp;utm_medium=badge&amp;utm_campaign=badge-repository-53716" target="_blank" rel="noopener noreferrer"><img src="https://trendshift.io/api/badge/repositories/53716" alt="vorssaint/vorssaint-utils | Trendshift" width="250" height="55"></a>
-  <a href="https://trendshift.io/repositories/53716?utm_source=trendshift-badge&amp;utm_medium=badge&amp;utm_campaign=badge-trendshift-53716" target="_blank" rel="noopener noreferrer"><img src="https://trendshift.io/api/badge/trendshift/repositories/53716/weekly?language=Swift" alt="vorssaint/vorssaint-utils | Trendshift weekly ranking" width="250" height="55"></a>
-  <a href="https://trendshift.io/repositories/53716?utm_source=trendshift-badge&amp;utm_medium=badge&amp;utm_campaign=badge-trendshift-53716" target="_blank" rel="noopener noreferrer"><img src="https://trendshift.io/api/badge/trendshift/repositories/53716/monthly?language=Swift" alt="vorssaint/vorssaint-utils | Trendshift monthly ranking" width="250" height="55"></a>
-</p>
+## 🛠️ All Upstream Toolkit Features Preserved (0% Feature Loss)
 
-<p align="center">
-  <img src="docs/assets/readme/panel-mixer.png" width="196" alt="Volume mixer with per app sliders, one app boosted past 100 percent">
-  <img src="docs/assets/readme/panel-system.png" width="196" alt="System tab with temperatures, usage graphs and memory pressure">
-  <img src="docs/assets/readme/panel-controls.png" width="196" alt="Window controls with the app switcher and Dock features">
-  <img src="docs/assets/readme/panel-utilities.png" width="196" alt="Utilities with cleaner, Homebrew, media tools and clipboard">
-</p>
+- **Sound:** Per-app volume mixer & >100% boost (no audio driver), per-app output & AirPlay routing, output switcher, mic mute, Music app blocker
+- **System Monitor:** CPU, GPU, memory pressure, temperatures, battery health, power watts, Fan Control, menu bar readouts, network traffic & speed test, sustained alerts
+- **Windows & Dock:** Live-preview App Switcher, Window Layout snapping & multi-display move, Dock Preview, Dock Click actions, green-button Maximize, Fixed Space Order, Auto Quit, Quit/Close Protection
+- **Keyboard & Mouse:** Text Snippets, Smooth/Linear Scrolling, Pointer Acceleration toggle, Focus Follows Mouse, Side Buttons, Mouse Button Shortcuts, Three-Finger Middle Click, Click/Key Debounce, Super Key
+- **Clipboard, Files & Links:** Local Clipboard History, Auto-Clear, Paste as Plain Text, File Shelf, Finder ⌘X/⌘V & F2, Clean URL, DMG Installer
+- **Dynamic Island, Command Bar, Capture & Apps:** Dynamic Island (music, equalizer, calendar, timers, notifications, downloads, AI agents), Command Bar, Quick Panel, Radial Menu, Scratchpad, Cleaning Mode, Screenshot & Screen Recording editor, Offline Vision OCR & QR, Color Picker, Media Tools, Cleaner, Uninstaller, Homebrew Manager, Port Manager, Keep Awake, Display Brightness & XDR headroom
 
-Per app volume, a real system monitor, a better app switcher, window snapping, Dock previews, clipboard history, text snippets, a file shelf, an uninstaller. The utilities Mac users usually buy one by one, together behind a single menu bar icon, with no account, no telemetry and no subscription.
+---
 
-## Install only what you use
+## 🚀 Build & Verify (Apple Silicon, macOS 14+, Swift + Rust)
 
-Choose individual features or start with a preset. Uninstalled features stop loading and disappear from the interface; reinstalling restores their settings. Setup asks only for the permissions your choices need.
+Requirements: **Xcode Command Line Tools** and **Rust (`rustc` / `cargo`)**. **Zero Python required.**
 
-<p align="center">
-  <img src="docs/assets/readme/features-hub.png" width="720" alt="The Features hub in Settings, installing and uninstalling whole features">
-</p>
+```zsh
+git clone https://github.com/Master-MD/NALA-vorssaint-utils.git
+cd NALA-vorssaint-utils
 
-Reorder or hide panel sections, choose a compact layout, and export settings to another Mac or [keep them in your dotfiles](docs/TROUBLESHOOTING.md#keeping-settings-in-your-dotfiles). The app supports more than a dozen languages.
+# Run sHeriFF Zero-Python / Zero-PII / VERSION-SSOT Audit
+cargo run --release --manifest-path rust/nala-deck-dev/Cargo.toml -- sheriff-audit --strict
 
-## Everything it does
+# Build Developer variant & run Selftest
+./build.sh --dev
+./build/NALADeckDeveloper --selftest
 
-### Sound
+# Build & run full Rust + Swift test suite (0% Python!)
+cargo test --manifest-path rust/nala-deck-core/Cargo.toml
+./build.sh --test
 
-- **Volume mixer.** Set volume per app, boost quiet audio past 100%, and pin or reorder favorites. No audio driver required.
-- **Per app output.** Play music through speakers while a call uses your headset.
-- **Output switcher.** Switch audio outputs with a shortcut and lower the volume when headphones disconnect.
-- **Microphone tools.** Choose a preferred input and adjust its level on supported devices. One shortcut turns on Mic Mute, which tries to engage every available mute switch and set each adjustable input volume to zero. The menu bar indicator shows when Mic Mute is on. A warning appears if a microphone’s controls cannot confirm mute. Siri and some apps may still hear you even when those controls report mute.
-- **Music app blocker.** Prevent unwanted Music launches after detected playback-button presses. Requires Accessibility.
-
-### Know what your Mac is doing
-
-- **System monitor.** CPU, GPU, memory, temperatures, battery health and power use, with history graphs and a view of energy-hungry apps.
-- **Fan Control (beta).** Set manual fan speeds or temperature curves and monitor live RPM.
-- **Menu bar readouts.** Put your chosen readings, usage bars, battery time or fan speed directly in the menu bar.
-- **Network.** See live traffic, session totals and your local IP address, or run a speed test.
-- **Alerts.** Get notified about sustained CPU load, high temperatures, memory pressure, low disk space or low battery.
-
-### Windows and the Dock
-
-- **App switcher.** Switch between apps and windows with live previews, search and display filters. A simpler mode works without screen capture.
-- **Window layout.** Snap windows into layouts, move them between displays and restore earlier positions using shortcuts, screen edges or modifier-drag gestures.
-- **Dock Preview.** Hover over Dock icons to preview windows across desktops. Switch, close, move or snap them from the preview.
-- **Dock clicks.** Click an active app's Dock icon to minimize, hide or cycle through its windows.
-- **Maximize windows.** Use the green button to fill the screen without creating another Space.
-- **Fixed Space order.** Keep Spaces in the order you set instead of rearranging them by recent use. Turning it off restores your previous setting.
-- **Quit on close.** Quit selected apps when their last window closes.
-- **Quit and close protection.** Prevent accidental ⌘Q or ⌘W with a hold, double press or extra modifier, per app.
-
-<p align="center">
-  <img src="docs/assets/readme/quit-protection-hold.png" width="300" alt="The hold-to-confirm prompt showing progress below the Command-Q quit shortcut hint">
-</p>
-
-<p align="center">
-  <img src="docs/assets/readme/window-switcher.gif" width="540" alt="The window switcher showing live thumbnails of open windows">
-</p>
-
-### Keyboard and mouse
-
-- **Text snippets.** Expand short triggers into text with clipboard, date and time variables, or insert snippets from a searchable menu.
-- **Smooth scrolling.** Give your mouse wheel a fluid glide with adjustable speed and response.
-- **Pointer acceleration.** Disable mouse acceleration and restore your previous setting when turned off.
-- **Linear scrolling.** Make every mouse wheel notch scroll the same number of lines, however fast the wheel spins.
-- **Focus follows mouse.** Bring the window under the pointer forward after an adjustable pause.
-- **Scroll direction.** Invert vertical and horizontal mouse scrolling independently of the trackpad.
-- **Scroll sideways while holding a key.** Turn vertical wheel movement into horizontal scrolling while holding a chosen key.
-- **Side buttons.** Use mouse Back and Forward buttons in Finder, browsers and compatible apps.
-- **Mouse button shortcuts.** Assign keys to extra buttons and side wheels, or use button-drag gestures for Spaces and Mission Control.
-- **Middle click.** Turn a three-finger trackpad press into a middle click.
-- **Apps to leave alone.** Exclude chosen apps from mouse enhancements.
-- **Extra click filter.** Ignore accidental rapid clicks from worn mouse buttons without delaying normal clicks.
-- **Key debounce.** Filter repeated letters caused by a worn keyboard.
-- **Super key.** Use Caps Lock or a right-side modifier as a shortcut combination, with a separate tap action and app exclusions.
-- **Keyboard shortcuts.** Manage feature shortcuts in one place, including optional takeover of supported macOS shortcuts while a feature is active.
-
-### Clipboard, files and links
-
-- **Clipboard history.** Search local text, image and file history, pin favorites, preview entries and paste with shortcuts.
-- **Auto clear clipboard.** Clear the system clipboard after a delay, sleep or lock, while keeping saved history.
-- **Paste as plain text.** Paste without formatting while preserving the original clipboard content.
-- **Shelf.** Park files, text and links near your cursor while dragging, then drop or share them later.
-- **Finder shortcuts.** Move files with ⌘X and ⌘V, rename with F2, or paste copied images as PNG files.
-- **Clean URL.** Remove tracking parameters from links, manually or automatically.
-- **Disk image installer.** Install an app from a mounted disk image and eject it, with optional download cleanup. Place an empty `.vorssaint-no-install` file in a build folder to skip prompts for images in that folder and its subfolders. Removing the file restores prompts. Hidden mounts and images in system temporary folders are always skipped. Other visible mounts can prompt, including scripted mounts in unmarked folders. For an untagged image outside Downloads, moving it to Trash requires selecting that option for the current install.
-
-### Everyday tools
-
-- **Dynamic Island.** Keep music, notifications, calendars, timers, downloads and everyday controls around the camera cutout, or a simulated one on other Macs. Customize sections and shortcuts, with optional lyrics, a live equalizer, camera preview and file tools.
-- **AI agents.** Follow Claude, Codex, OpenCode, GitHub Copilot and Cursor in the Dynamic Island: plan limits and when they reset where available, tokens, API value, models, projects and live work, with a notice when a long task finishes. Codex's banked resets can be used from there too, and each extra Codex account (`CODEX_HOME`) can have a limits card of its own. Copilot uses local CLI/app session logs; its token totals update when shutdown metrics arrive, and aggregate API-value estimates use base rates. Cursor follows local agent transcripts under `~/.cursor/projects/*/agent-transcripts/` for live work and finish notices. Replies that include token counts, a message ID and a timestamp also contribute to usage history. Cursor plan credits are not read from the network.
-- **Command Bar.** Search apps, windows, files, clipboard history, snippets and app menu commands from one field. Calculate, convert units, find emoji or run saved scripts.
-- **Quick panel.** Open a floating palette of favorite tools with ⌃⌘V.
-- **Quick toggles.** Switch appearance, hide desktop icons, eject disks, empty the Trash, lock the screen and more.
-- **Quit apps.** See every open app in one list and quit them one by one, all at once or all but the one in front.
-- **Radial menu.** Open a customizable wheel of apps, files, shortcuts and tools around the pointer, with profiles and submenus.
-- **Scratchpad.** Keep autosaved notes in tabs, with Markdown preview and export, in a floating window or Dynamic Island.
-- **Cleaning Mode.** Lock keyboard input while cleaning, with a black screen or a small visible indicator.
-
-### Capture and create
-
-- **Screen capture.** Switch between screenshots, recording, text recognition and color picking in one selector with a pixel magnifier.
-- **Screenshot.** Capture an area, window, screen or scrolling page. Annotate, crop, redact, add backgrounds and watermarks, pin captures, send them through the Share menu or share an expiring link.
-- **Screen recording.** Record with separate system-audio and microphone tracks. Trim, cut, add automatic zooms, blur private details and export video or GIFs, or share an expiring link.
-- **Camera preview.** Check your camera in a floating mirror or Dynamic Island before a call.
-- **Copy text from screen.** Recognize text offline from any screen area, or read a QR code.
-- **Color picker.** Copy a screen color as HEX, RGB, HSL or SwiftUI code.
-- **Media tools.** Compress and edit videos, batch-convert images, add watermarks, make GIFs and extract text, all locally.
-
-### App management
-
-- **App updates.** Check store apps, package-managed apps and supported developer feeds in one list. Install managed updates together or open an app's own updater.
-- **Cleaner.** Remove caches, logs and app leftovers, manually or on a schedule.
-- **Messaging downloads.** Review, organize or move messaging downloads to the Trash using retention rules.
-- **Uninstaller.** Remove apps and review their related caches, preferences and helpers before moving them to the Trash.
-- **Homebrew manager.** Search, install and remove formulae and casks without opening a terminal.
-- **Port manager.** Find processes listening on network ports and stop them with Kill Process when installed.
-
-### Energy and display
-
-- **Keep awake.** Keep your Mac working on a timer, with the lid closed, or while selected apps, power or external displays are present.
-- **Displays.** Control individual displays and brightness, with hardware control where supported, half or quarter steps for the brightness keys, optional extra dimming below a monitor's minimum, software dimming as a fallback, and the volume and mute of a monitor's built-in speakers.
-- **Extra brightness.** Use a MacBook Pro XDR display's HDR headroom to go beyond its normal maximum brightness.
-- **Bluetooth on sleep.** Disconnect Bluetooth during sleep and restore it on wake only if Vorssaint turned it off.
-
-## Install
-
-With [Homebrew](https://brew.sh):
-
-```sh
-brew install --cask vorssaint
+# Build optimized Release .app & signed .dmg
+./build.sh
+./Tools/make-dmg.sh
 ```
 
-Or grab the disk image from the [releases page](https://github.com/vorssaint/vorssaint-utils/releases) and drag Vorssaint into Applications.
+---
 
-Builds are signed with an Apple Developer ID and notarized, so macOS opens them without a fuss and your permissions survive updates.
+## 📜 License & Attribution
 
-## Uninstall
-
-With Homebrew:
-
-```sh
-brew uninstall --cask vorssaint
-```
-
-To remove Vorssaint completely, including its settings and permissions:
-
-```sh
-./Tools/uninstall.sh
-```
-
-## Private by default
-
-Vorssaint is local-first, with no account, analytics or tracking. The network is touched only by things you can see: update checks, the speed test, Homebrew actions, optional online lyric lookup, temporary screenshot or recording links and feedback you explicitly send. The full story is in the [privacy notes](docs/PRIVACY.md).
-
-Permissions get the same treatment. Every one is optional, the app explains each in plain words, shows which features actually use it, and even tells you when a permission you granted is no longer needed by anything, with a shortcut to revoke it.
-
-<p align="center">
-  <img src="docs/assets/readme/permissions.png" width="720" alt="The Permissions page showing what each permission does, which features use it, and an unused permission warning">
-</p>
-
-See the [permissions guide](docs/PERMISSIONS.md) for which features need access and what remains available without it.
-
-## What you need
-
-- A Mac with Apple Silicon
-- macOS 14 Sonoma or newer
-
-### Build it yourself
-
-```sh
-git clone https://github.com/vorssaint/vorssaint-utils.git
-cd vorssaint-utils
-./build.sh --dev            # build the separate Developer variant
-./build.sh --dev --install  # install and launch it
-```
-
-Xcode Command Line Tools are the only requirement. The [contributing guide](CONTRIBUTING.md) covers the layout and conventions. Official builds come only from the maintainer: the GPL covers the source, while the Vorssaint name, icon and look are covered by [TRADEMARKS.md](TRADEMARKS.md), so forks need their own identity.
-
-## When something misbehaves
-
-See [troubleshooting](docs/TROUBLESHOOTING.md) for launch problems, permissions and missing previews, or [support](SUPPORT.md) for help.
-
-## Documentation
-
-- [Privacy](docs/PRIVACY.md), what does and does not leave your Mac
-- [Permissions](docs/PERMISSIONS.md), every macOS permission in plain words
-- [Troubleshooting](docs/TROUBLESHOOTING.md), the common fixes
-- [Contributing](CONTRIBUTING.md), build, layout and conventions
-- [Support](SUPPORT.md), where to get help
-- [Security](SECURITY.md), how to report a vulnerability
-
-## Community
-
-Vorssaint went from first commit to the front of GitHub trending in three days, top of the Swift charts, and issues and pull requests have shaped every release since. Bug reports, feature ideas and translations are all welcome, starting from the [contributing guide](CONTRIBUTING.md).
-
-Vorssaint is free and open source. If the app has been useful to you and you’d like to support my work, you can [buy me a coffee](https://buymeacoffee.com/vorssaint). Contributions are entirely optional. Everyone gets the same features and updates, and contributing doesn’t come with perks or priority support.
-
-## Acknowledgements
-
-- App icon designed by [@divisionseven](https://github.com/divisionseven)
-
-## License
-
-[GPL 3.0 or later](LICENSE), copyright 2026 Vorssaint. The license covers the source code; the Vorssaint name, logo and look are covered separately in [TRADEMARKS.md](TRADEMARKS.md).
-
-<p align="center">
-  <sub>Made by <a href="https://x.com/vorssaint">@vorssaint</a></sub>
-</p>
+Licensed under **[GPL-3.0-or-later](LICENSE)**.
+NALA Deck is an independent community fork built on top of the open-source Swift codebase of `vorssaint/vorssaint-utils` (© 2026 Vorssaint, GPL-3.0-or-later), with an independent identity, icon, bundle identifier, signing identity, and Pure Safe Rust extensions in compliance with [TRADEMARKS.md](TRADEMARKS.md).

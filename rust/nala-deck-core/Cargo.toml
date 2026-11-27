@@ -1,0 +1,16 @@
+[package]
+name = "nala-deck-core"
+version = "3.5.0"
+edition = "2024"
+license = "GPL-3.0-or-later"
+description = "100% Pure Safe Rust (#![forbid(unsafe_code)], 0 crates, 0% Python) core engine for NALA Deck: fuzzy ranker, safe GIF89a LZW encoder, URL privacy sanitizer, local AI-agent/cluster telemetry, Dream/REA/RSI prompt studio, and local MCP server."
+
+[[bin]]
+name = "nala-deck-mcp"
+path = "src/bin/mcp_server.rs"
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+codegen-units = 1
+strip = true
