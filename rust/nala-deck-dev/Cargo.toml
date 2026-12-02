@@ -1,6 +1,6 @@
 [package]
 name = "nala-deck-dev"
-version = "3.5.0"
+version = "3.5.1"
 edition = "2024"
 license = "GPL-3.0-or-later"
 description = "100% Pure Safe Rust (0% Python, 0 crates) test-contract generator, mutation runner, lyrics probe, and sHeriFF Zero-PII/SSOT auditor for NALA Deck"
