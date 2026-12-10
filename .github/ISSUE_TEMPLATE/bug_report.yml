@@ -1,5 +1,5 @@
 name: "🐛 Bug Report"
-description: Report a bug or unexpected behavior in Vorssaint
+description: Report a bug or unexpected behavior in NALA Deck
 labels:
   - bug
 
@@ -7,31 +7,16 @@ body:
   - type: markdown
     attributes:
       value: |
-        Fill in what you can. A partial report is still useful.
+        Fill in what you can. **One problem per issue.**
 
-        **One problem per issue.** A second problem added to an existing thread
-        tends to get lost while the first one is being discussed.
-
-        [Reporting a useful bug](https://github.com/vorssaint/vorssaint-utils/blob/main/docs/TROUBLESHOOTING.md#reporting-a-useful-bug)
-        lists what a report needs to be actionable.
-
-  - type: checkboxes
-    id: preflight
-    attributes:
-      label: Before you file
-      description: The [troubleshooting guide](https://github.com/vorssaint/vorssaint-utils/blob/main/docs/TROUBLESHOOTING.md) covers both of these.
-      options:
-        - label: "If the feature does nothing at all, I checked that Vorssaint is listed and switched on for the permission it needs in System Settings, Privacy and Security, and toggled it off and back on."
-          required: true
-        - label: "It still happens on the latest version."
-          required: true
+        [Troubleshooting Guide](https://github.com/Master-MD/NALA-vorssaint-utils/blob/main/docs/TROUBLESHOOTING.md) covers common macOS permission and setup checks.
 
   - type: textarea
     id: description
     attributes:
       label: Description
       description: A clear and concise description of what the bug is.
-      placeholder: Describe the bug... (expected and actual behaviour)
+      placeholder: Expected and actual behavior...
     validations:
       required: true
 
@@ -41,76 +26,36 @@ body:
       label: Steps to Reproduce
       description: Steps to reproduce the behavior.
       placeholder: |
-        1. Open Vorssaint
+        1. Open NALA Deck
         2. Click on '...'
         3. See error
     validations:
       required: true
 
   - type: dropdown
-    id: feature_area
+    id: os_platform
     attributes:
-      label: Feature Area
-      description: The same groups you see in Settings.
+      label: Operating System
       options:
-        - Essentials
-        - Utilities
-        - Sound
-        - Energy and display
-        - Windows and Dock
-        - Mouse and keyboard
-        - Files
-        - App management
-        - App
-        - Other
-    validations:
-      required: true
-
-  - type: textarea
-    id: screenshots
-    attributes:
-      label: Screenshots / Recordings
-      description: Add screenshots or recordings if applicable.
-
-  - type: input
-    id: vorssaint_version
-    attributes:
-      label: Vorssaint Version
-      description: The number shown in Settings, on the About page.
-      placeholder: Copy the number from the About page
-    validations:
-      required: true
-
-  - type: dropdown
-    id: macos_version
-    attributes:
-      label: macOS Version
-      options:
-        - macOS 27 (Golden Gate)
-        - macOS 26 (Tahoe)
-        - macOS 15 (Sequoia)
-        - macOS 14 (Sonoma)
+        - macOS (Apple Silicon .dmg)
+        - Ubuntu / Debian amd64 (.deb)
+        - Ubuntu / Debian arm64 (.deb)
+        - Windows 10/11 x86_64 (.exe / .zip)
     validations:
       required: true
 
   - type: input
-    id: language
+    id: version
     attributes:
-      label: Language
-      description: The language Vorssaint is running in, and your macOS language if it differs. Several bugs so far were invisible in English, so this narrows things down fast.
-      placeholder: "简体中文 · macOS in 简体中文"
+      label: NALA Deck Version
+      description: Version shown in About or `nala-deck --version`
+      placeholder: e.g. 3.6.1
     validations:
       required: true
 
   - type: input
-    id: hardware
+    id: selftest_output
     attributes:
-      label: Mac and displays
-      description: Skip only if the bug touches neither windows nor hardware. The Mac model decides the sensors, fans and brightness range; the display and Spaces layout decides almost every window bug.
-      placeholder: "MacBook Pro 14 (M3 Pro) · built-in + one 4K external, scaled, two Spaces"
-
-  - type: input
-    id: installation_method
-    attributes:
-      label: Installation Method
-      placeholder: Homebrew, DMG, GitHub Release, built from source
+      label: Selftest / Environment Details
+      description: Output of `./build/NALADeck --selftest` or `nala-deck --selftest` (if available)
+      placeholder: OS version, hardware/VM, selftest output

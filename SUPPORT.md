@@ -1,29 +1,30 @@
 # Support
 
-Vorssaint is a free and open source project, looked after on a best effort basis. There is no support contract and no promised response time, though every issue and question gets read and appreciated.
+**NALA Deck** (`Master-MD/NALA-vorssaint-utils`) is a free, open-source, 100% Zero-Python Tri-OS toolkit (GPL-3.0-or-later fork based on `vorssaint/vorssaint-utils`), maintained on a best-effort basis.
 
-Before you reach out, the [documentation](#documentation) below answers most of what comes up, and the [troubleshooting guide](docs/TROUBLESHOOTING.md) covers the usual fixes.
+Before opening an issue, check the [README](README.md), the [5-Language Caveman Guide](CAVEMAN_GUIDE_5LANG.md), and the [troubleshooting guide](docs/TROUBLESHOOTING.md).
 
 ## Report a bug
 
-Open the bug report form from the [new issue](https://github.com/vorssaint/vorssaint-utils/issues/new/choose) page. Please bring your Vorssaint version from Settings under About, your macOS version, and clear steps to reproduce. The notes on [reporting a useful bug](docs/TROUBLESHOOTING.md#reporting-a-useful-bug) spell out what helps.
+Open the bug report form from the [new issue](https://github.com/Master-MD/NALA-vorssaint-utils/issues/new/choose) page. Please include your NALA Deck version, operating system (macOS / Ubuntu / Windows), and clear reproduction steps.
 
 ## Request a feature
 
-Open the feature request form from the same [new issue](https://github.com/vorssaint/vorssaint-utils/issues/new/choose) page. Describe the problem you want solved rather than only a specific solution, since that makes the need much clearer. You can also browse and back existing ideas in the [open issues](https://github.com/vorssaint/vorssaint-utils/issues).
+Open the feature request form from the [new issue](https://github.com/Master-MD/NALA-vorssaint-utils/issues/new/choose) page, or join [GitHub Discussions](https://github.com/Master-MD/NALA-vorssaint-utils/discussions).
 
 ## Report a security issue
 
-Please keep security vulnerabilities out of public issues. The [security policy](SECURITY.md) explains how to share them privately.
+Please keep security vulnerabilities out of public issues. See [SECURITY.md](SECURITY.md) for private disclosure instructions.
 
 ## Documentation
 
-- [README](README.md), the overview, install and features
-- [Privacy](docs/PRIVACY.md), what does and does not leave your Mac
-- [Permissions](docs/PERMISSIONS.md), every macOS permission explained
-- [Troubleshooting](docs/TROUBLESHOOTING.md), the common fixes
-- [Contributing](CONTRIBUTING.md), building and contributing
+- [README](README.md) — overview, Tri-OS architecture, and installation (`macOS .dmg`, `Ubuntu .deb`, `Windows .exe/.zip`)
+- [5-Language Quick Guide](CAVEMAN_GUIDE_5LANG.md) — DE / EN / FR / IT / RM
+- [Privacy](docs/PRIVACY.md) — local-first, zero telemetry
+- [Permissions](docs/PERMISSIONS.md) — macOS permissions explained
+- [Troubleshooting](docs/TROUBLESHOOTING.md) — common fixes
+- [Contributing](CONTRIBUTING.md) — building and contributing
 
 ## Supporting the project
 
-Vorssaint is free and it will stay that way. If it is useful to you, a ⭐ on the repository helps other people find it. Contributions of code, translations and bug reports are all welcome, and the [contributing guide](CONTRIBUTING.md) shows where to start.
+NALA Deck is free, open source (`GPL-3.0-or-later`), and 100% local-first. If it helps your workflow, a ⭐ on the [repository](https://github.com/Master-MD/NALA-vorssaint-utils) is appreciated.

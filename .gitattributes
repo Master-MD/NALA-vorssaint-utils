@@ -1,0 +1,3 @@
+Tests/*.nala linguist-generated=true -linguist-detectable
+Sources/RecorderGIFCodec/vendor/** linguist-vendored=true
+docs/** linguist-documentation=true

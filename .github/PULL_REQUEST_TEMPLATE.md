@@ -3,15 +3,17 @@
 ## Summary
 
 Describe what changes and why. For a fix, explain the behavior before and after.
-Mention partial fixes or dependencies on another PR.
 
 ## Verification
 
-List checks actually run and their results, plus anything you could not test.
-Include Mac, macOS, display or language details when relevant to the behavior.
-See the [contribution guide](https://github.com/vorssaint/vorssaint-utils/blob/main/CONTRIBUTING.md#validation) for available checks.
+List checks actually run and their results, plus OS/architecture details (`macOS`, `Ubuntu`, `Windows`):
+
+- [ ] `nala-deck-dev sheriff-audit --strict` passed (`0% Python`, `0% PII`, `VERSION` SSOT OK)
+- [ ] `RUSTFLAGS="-D warnings" cargo test --manifest-path rust/nala-deck-core/Cargo.toml` passed
+- [ ] `./build/NALADeck --selftest` or `nala-deck --selftest` passed
+
+See [CONTRIBUTING.md](https://github.com/Master-MD/NALA-vorssaint-utils/blob/main/CONTRIBUTING.md) for full validation steps.
 
 ## Related issues
 
-<!-- If an issue exists, use one `Refs #123` per line. Avoid Closes/Fixes,
-which closes the report before the fix reaches a published version. -->
+<!-- Use one `Refs #123` per line if applicable. -->

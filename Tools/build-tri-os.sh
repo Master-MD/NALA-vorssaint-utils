@@ -39,7 +39,7 @@ echo "▸ Building nala-deck-dev v$VERSION (0% Python)…"
 cargo build --release --quiet --manifest-path rust/nala-deck-dev/Cargo.toml
 "$DEV_BIN" sheriff-audit --strict
 
-mkdir -p dist
+rm -rf dist && mkdir -p dist
 
 echo "▸ [1/4] Building macOS Apple Silicon (arm64) NALA Deck.app + .dmg…"
 ./build.sh

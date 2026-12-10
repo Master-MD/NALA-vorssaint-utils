@@ -88,7 +88,7 @@ pub fn run(root: &Path, strict: bool, check_binaries: bool) -> Result<(), String
             .unwrap_or(path)
             .to_string_lossy()
             .into_owned();
-        if rel.ends_with(".py") {
+        if rel.ends_with(".py") || rel.ends_with(".spec") {
             py_files.push(rel.clone());
             continue;
         }
@@ -154,7 +154,7 @@ pub fn run(root: &Path, strict: bool, check_binaries: bool) -> Result<(), String
 
     if !py_files.is_empty() {
         errors.push(format!(
-            "ZERO-PYTHON GATE FAILED: {} .py files found: {}",
+            "ZERO-PYTHON / LINGUIST GATE FAILED: {} .py/.spec files found: {}",
             py_files.len(),
             py_files.join(", ")
         ));

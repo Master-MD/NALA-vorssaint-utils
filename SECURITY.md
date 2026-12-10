@@ -1,33 +1,26 @@
 # Security Policy
 
-Thanks for helping keep Vorssaint and the people who use it safe.
+Thanks for helping keep **NALA Deck** and its users safe.
 
 ## Reporting a vulnerability
 
-Please report security vulnerabilities in private. Do not open a public issue, pull request or discussion for them.
+Please report security vulnerabilities privately. Do not open a public issue, pull request, or discussion for them.
 
-Use GitHub's private vulnerability reporting for this repository.
+Use GitHub's private vulnerability reporting for this repository:
 
-- **[Report a vulnerability privately](https://github.com/vorssaint/vorssaint-utils/security/advisories/new)**
+- **[Report a vulnerability privately](https://github.com/Master-MD/NALA-vorssaint-utils/security/advisories/new)**
 
-That opens a private security advisory that only you and the maintainer can see.
+When reporting, please include:
 
-When you write it up, please include as much as you can.
+- A description of the issue and potential impact.
+- Reproduction steps or a minimal proof of concept.
+- Your NALA Deck version and operating system (macOS / Ubuntu / Windows).
 
-- A description of the issue and the impact it could have.
-- Steps to reproduce, or a proof of concept.
-- The Vorssaint version from Settings under About and your macOS version.
+## Security architecture & supported versions
 
-## What to expect
-
-- This is a community project looked after on a best effort basis, so please allow reasonable time for a reply and a fix.
-- Please give the maintainer a chance to ship a fix before you talk about the issue in public. That is what coordinated disclosure means.
-- Credit goes gladly to reporters who want it.
-
-## Supported versions
-
-Security fixes land on the latest released version. Before you report, please make sure you can reproduce the issue on the most recent release.
+- Security fixes land on the latest released version on `main`.
+- **sHeriFF & TheStandart Gates**: Pure Safe Rust (`#![forbid(unsafe_code)]`, 0 external crates), `0% Python`, strict SSRF/localhost binding (`127.0.0.1`), `X-NALA-Token` CSRF protection, and Zero-PII binary verification.
 
 ## Scope
 
-Vorssaint runs locally and ships as a signed and notarized macOS app. The reports that matter most are the ones that could affect the integrity of the app or its self update flow, or that could let the app's permissions be misused. Issues in the outside services the app merely talks to, like GitHub's releases API or the speed test endpoint, are best taken to those providers.
+NALA Deck runs 100% locally without cloud telemetry across macOS (Swift 6 + `libnala_deck_ffi.a`), Ubuntu/Debian (static musl `.deb`), and Windows (`PE32+` `.exe`/`.zip`). Reports affecting local privilege boundaries, HTTP cockpit (`127.0.0.1`), MCP stdio/JSON-RPC handling, or release artifact integrity are highest priority.

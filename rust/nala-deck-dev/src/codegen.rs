@@ -3,7 +3,7 @@
 #![forbid(unsafe_code)]
 
 //! Live verbatim Swift test-contract generator (100% Pure Safe Rust, 0% Python).
-//! Evaluates `Tests/contracts.spec` against live `Sources/` on every run.
+//! Evaluates `Tests/contracts.nala` against live `Sources/` on every run.
 
 use crate::spec::SpecReader;
 use std::collections::{HashMap, HashSet};
@@ -389,13 +389,13 @@ pub fn extract_declaration(
 }
 
 pub fn run(root: &Path, output: &Path) -> Result<(), String> {
-    let spec_path = root.join("Tests/contracts.spec");
+    let spec_path = root.join("Tests/contracts.nala");
     let raw = fs::read(&spec_path)
         .map_err(|e| format!("failed to read {}: {e}", spec_path.display()))?;
     let mut r = SpecReader::new(&raw);
     let header = r.read_line()?;
     if header != "NALA_CONTRACTS_SPEC_V1" {
-        return Err(format!("invalid contracts.spec header: {:?}", header));
+        return Err(format!("invalid contracts.nala header: {:?}", header));
     }
 
     fs::create_dir_all(output)

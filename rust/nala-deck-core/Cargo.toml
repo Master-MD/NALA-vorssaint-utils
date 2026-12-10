@@ -1,6 +1,6 @@
 [package]
 name = "nala-deck-core"
-version = "3.6.0"
+version = "3.6.1"
 edition = "2024"
 license = "GPL-3.0-or-later"
 description = "100% Pure Safe Rust (#![forbid(unsafe_code)], 0 crates, 0% Python) Tri-OS core engine for NALA Deck: OS/HW HAL, sHeriFF security, native desktop cockpit, fuzzy ranker, safe GIF89a LZW encoder, URL privacy sanitizer, Dream/REA/RSI studio, and 12-tool MCP server."

@@ -21,13 +21,13 @@ struct Mutation {
 }
 
 fn load_mutations(root: &Path) -> Result<Vec<Mutation>, String> {
-    let spec_path = root.join("Tests/mutations.spec");
+    let spec_path = root.join("Tests/mutations.nala");
     let raw = fs::read(&spec_path)
         .map_err(|e| format!("failed to read {}: {e}", spec_path.display()))?;
     let mut r = SpecReader::new(&raw);
     let header = r.read_line()?;
     if header != "NALA_MUTATIONS_SPEC_V1" {
-        return Err(format!("invalid mutations.spec header: {:?}", header));
+        return Err(format!("invalid mutations.nala header: {:?}", header));
     }
     let count = r.read_usize()?;
     let mut out = Vec::with_capacity(count);

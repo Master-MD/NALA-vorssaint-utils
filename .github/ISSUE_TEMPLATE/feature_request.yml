@@ -1,25 +1,15 @@
 name: "✨ Feature Request"
-description: Suggest a new feature or improvement for Vorssaint
+description: Suggest a new feature or improvement for NALA Deck (macOS, Ubuntu, or Windows)
 labels:
   - enhancement
 
 body:
-  - type: markdown
-    attributes:
-      value: |
-        **Someone may have asked already.** [Enhancement Summary](https://github.com/vorssaint/vorssaint-utils/issues/838)
-        indexes every open request, sorted into what already shipped, what is
-        worth doing, and what has been ruled out and why.
-
-        A comment and a 👍 on the existing request carries further than a
-        second issue for the same thing, since the votes stay in one place.
-
   - type: textarea
     id: problem
     attributes:
       label: Problem or Motivation
       description: Is your feature request related to a problem?
-      placeholder: I'm frustrated when...
+      placeholder: I need NALA Deck to...
     validations:
       required: true
 
@@ -27,32 +17,26 @@ body:
     id: solution
     attributes:
       label: Proposed Solution
-      description: Describe the solution you'd like to see.
-      placeholder: It would be great if Vorssaint could...
+      description: Describe the solution you would like to see.
+      placeholder: It would be great if NALA Deck could...
     validations:
       required: true
 
   - type: dropdown
-    id: feature_area
+    id: target_os
     attributes:
-      label: Feature Area
-      description: The same groups you see in Settings.
+      label: Target Platform(s)
       options:
-        - Essentials
-        - Utilities
-        - Sound
-        - Energy and display
-        - Windows and Dock
-        - Mouse and keyboard
-        - Files
-        - App management
-        - App
-        - Other
+        - All (Tri-OS: macOS + Ubuntu + Windows)
+        - macOS (Swift 6 + Rust FFI)
+        - Ubuntu / Debian (Rust HAL)
+        - Windows (Rust HAL)
+        - MCP Tools / Desktop Cockpit
     validations:
       required: true
 
   - type: textarea
-    id: mockups
+    id: context
     attributes:
-      label: Mockups / References
-      description: Attach sketches, screenshots, or references.
+      label: Additional Context
+      description: Attach sketches, CLI examples, or references.
