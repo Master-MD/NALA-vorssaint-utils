@@ -1,6 +1,6 @@
 [package]
 name = "nala-deck-ffi"
-version = "3.5.0"
+version = "3.6.0"
 edition = "2024"
 license = "GPL-3.0-or-later"
 description = "Thin C-ABI staticlib bridge from Swift 6 into Pure Safe Rust nala-deck-core"

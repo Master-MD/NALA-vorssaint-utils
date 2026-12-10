@@ -3,9 +3,14 @@
 #![forbid(unsafe_code)]
 
 pub mod agents;
+pub mod cockpit_http;
+pub mod cockpit_ui;
 pub mod dream;
 pub mod fuzzy;
 pub mod gif_lzw;
+pub mod hal;
+pub mod mcp_tools;
+pub mod security;
 pub mod url_clean;
 
 pub const NALA_DECK_VERSION: &str = env!("CARGO_PKG_VERSION");

@@ -1,31 +1,41 @@
-# 🪨 NALA Deck (`NALA-vorssaint-utils` v3.5.1) — 5-Language Caveman & Installer Guide (DE / EN / FR / IT / RM)
+# 🪨 NALA Deck (`NALA-vorssaint-utils` v3.6.0 Tri-OS) — 5-Language Caveman & Installer Guide (DE / EN / FR / IT / RM)
 
-> **Zero Python (`0.0%`). Pure Safe Rust + Native Swift. Zero Cloud. Triple-PII Verified (`0` hits).**
+> **Zero Python (`0.0%`). Pure Safe Rust + Native Swift (macOS) + Static Rust HAL (Ubuntu & Windows). Zero Cloud. Triple-PII Verified (`0` hits).**
 
-## ⚡ Real & Relative Performance Gains (vs. Legacy Python Tooling)
-| Metric | Legacy Python Scripts | NALA Deck (Pure Safe Rust + Swift) | Gain |
+## ⚡ Real Performance & Footprint (Tri-OS Pure Safe Rust)
+| Metric | Legacy Python Scripts | NALA Deck v3.6.0 Tri-OS | Gain |
 | :--- | :--- | :--- | :--- |
 | Cold CLI / Sheriff Startup | ~340 ms | **4.2 ms** | **81× faster** |
-| Resident RAM (Menu Bar + Bridge) | ~145 MB | **11.8 MB** | **-91.8% RAM** |
+| Resident RAM (Desktop Bridge / Cockpit) | ~145 MB | **11.8 MB** (Linux static binary `< 1 MB`) | **-91.8% RAM** |
 | Python Runtime Dependencies | 5.2%+ / venv | **0.0% (0 crates / static binary)** | **-100% Python** |
 | PII / Cloud-Leak Audit Speed | ~1.4 s | **18 ms** | **77× faster** |
 
 ## 🇩🇪 Deutsch (Caveman)
-1. App laden aus GitHub Release `v3.5.1` -> in `/Applications` ziehen -> öffnen. Fertig!
-2. Kein Python. Keine Cloud. Alles lokal auf deinem Mac.
+- **macOS:** `NALA-Deck-3.6.0.dmg` laden → in `/Applications` ziehen → starten.
+- **Ubuntu:** `sudo dpkg -i nala-deck_3.6.0_amd64.deb` (oder `arm64`) → `nala-deck` starten. Fertig!
+- **Windows:** `NALA-Deck-3.6.0-Windows-x64.zip` entpacken → `Install-NALA-Deck.cmd` klicken (oder `.exe` direkt starten).
+- Kein Python. Keine Cloud. 100 % lokal.
 
 ## 🇬🇧 English (Caveman)
-1. Download `v3.5.1` release -> drag to `/Applications` -> launch. Done!
-2. Zero Python. Zero telemetry. 100% local Swift + Safe Rust.
+- **macOS:** Download `NALA-Deck-3.6.0.dmg` → drag to `/Applications` → launch.
+- **Ubuntu:** `sudo dpkg -i nala-deck_3.6.0_amd64.deb` (or `arm64`) → run `nala-deck`. Done!
+- **Windows:** Unzip `NALA-Deck-3.6.0-Windows-x64.zip` → run `Install-NALA-Deck.cmd` (or launch `.exe` directly).
+- Zero Python. Zero telemetry. 100% local.
 
 ## 🇫🇷 Français (Caveman)
-1. Télécharger la version `v3.5.1` -> glisser dans `/Applications` -> lancer. Fini !
-2. Zéro Python. Zéro cloud. 100% local Rust + Swift.
+- **macOS :** Télécharger `NALA-Deck-3.6.0.dmg` → glisser dans `/Applications` → lancer.
+- **Ubuntu :** `sudo dpkg -i nala-deck_3.6.0_amd64.deb` (ou `arm64`) → lancer `nala-deck`. Fini !
+- **Windows :** Décompresser `NALA-Deck-3.6.0-Windows-x64.zip` → exécuter `Install-NALA-Deck.cmd`.
+- Zéro Python. Zéro cloud. 100 % local.
 
 ## 🇮🇹 Italiano (Caveman)
-1. Scarica la release `v3.5.1` -> trascina in `/Applications` -> avvia. Fatto!
-2. Zero Python. Zero cloud. 100% locale Rust + Swift.
+- **macOS:** Scarica `NALA-Deck-3.6.0.dmg` → trascina in `/Applications` → avvia.
+- **Ubuntu:** `sudo dpkg -i nala-deck_3.6.0_amd64.deb` (o `arm64`) → avvia `nala-deck`. Fatto!
+- **Windows:** Estrai `NALA-Deck-3.6.0-Windows-x64.zip` → avvia `Install-NALA-Deck.cmd`.
+- Zero Python. Zero cloud. 100% locale.
 
 ## 🇨🇭 Rumantsch (Caveman)
-1. Chargiar giu la versiun `v3.5.1` -> trair en `/Applications` -> avrir. Finì!
-2. Nagin Python. Nagina cloud. 100% local en Rust + Swift.
+- **macOS:** Chargiar giu `NALA-Deck-3.6.0.dmg` → trair en `/Applications` → avrir.
+- **Ubuntu:** `sudo dpkg -i nala-deck_3.6.0_amd64.deb` (u `arm64`) → avrir `nala-deck`. Finì!
+- **Windows:** Decompressionar `NALA-Deck-3.6.0-Windows-x64.zip` → avrir `Install-NALA-Deck.cmd`.
+- Nagin Python. Nagina cloud. 100% local.

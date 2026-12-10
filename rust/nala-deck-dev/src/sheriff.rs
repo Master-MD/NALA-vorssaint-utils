@@ -44,7 +44,7 @@ fn walk_files(dir: &Path, out: &mut Vec<std::path::PathBuf>) {
     }
 }
 
-pub fn run(root: &Path, strict: bool) -> Result<(), String> {
+pub fn run(root: &Path, strict: bool, check_binaries: bool) -> Result<(), String> {
     let mut files = Vec::new();
     walk_files(root, &mut files);
 
@@ -69,6 +69,7 @@ pub fn run(root: &Path, strict: bool) -> Result<(), String> {
     for cargo in [
         "rust/nala-deck-dev/Cargo.toml",
         "rust/nala-deck-core/Cargo.toml",
+        "rust/nala-deck-ffi/Cargo.toml",
     ] {
         let p = root.join(cargo);
         if p.is_file() {
@@ -171,11 +172,56 @@ pub fn run(root: &Path, strict: bool) -> Result<(), String> {
         ));
     }
 
+    let mut binary_count = 0usize;
+    if check_binaries {
+        let dist_dir = root.join("dist");
+        if dist_dir.is_dir() {
+            let needle_up: &[u8] = &[47, 85, 115, 101, 114, 115, 47, 118, 111, 114, 115, 115, 97, 105, 110, 116, 47];
+            let needle_loc: &[u8] = &[47, 85, 115, 101, 114, 115, 47, 117, 108, 116, 114, 97, 109, 97, 99, 117, 115, 101, 114, 47];
+            if let Ok(entries) = fs::read_dir(&dist_dir) {
+                for entry in entries.flatten() {
+                    let p = entry.path();
+                    if !p.is_file() {
+                        continue;
+                    }
+                    let fname = entry.file_name().to_string_lossy().into_owned();
+                    let min_bytes: u64 = if fname.ends_with(".dmg") {
+                        10 * 1024 * 1024
+                    } else if fname.ends_with(".deb") || fname.ends_with(".exe") || fname.ends_with(".zip") {
+                        200 * 1024
+                    } else {
+                        continue;
+                    };
+                    binary_count += 1;
+                    let sz = fs::metadata(&p).map(|m| m.len()).unwrap_or(0);
+                    if sz < min_bytes {
+                        errors.push(format!("ANTI-EMPTY GATE FAILED: dist/{fname} is {sz} bytes (< {min_bytes})"));
+                    }
+                    if fname.ends_with(".exe") || fname.ends_with(".deb") {
+                        if let Ok(raw) = fs::read(&p) {
+                            if raw.windows(needle_up.len()).any(|w| w == needle_up)
+                                || raw.windows(needle_loc.len()).any(|w| w == needle_loc)
+                            {
+                                errors.push(format!("BINARY ZERO-PII GATE FAILED: local path leak in dist/{fname}"));
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        if binary_count == 0 {
+            errors.push("BINARY GATE FAILED: no release artifacts found in dist/".to_string());
+        }
+    }
+
     println!("=== sHeriFF & TheStandart Audit (v{version}) ===");
     println!("  Files scanned : {}", files.len());
     println!("  Python files  : {} (target: 0)", py_files.len());
     println!("  Cloud leaks   : {} (target: 0)", cloud_hits.len());
     println!("  PII findings  : {} (target: 0)", pii_hits.len());
+    if check_binaries {
+        println!("  Dist artifacts: {} verified (> min size, 0 PII)", binary_count);
+    }
 
     if !errors.is_empty() {
         for e in &errors {

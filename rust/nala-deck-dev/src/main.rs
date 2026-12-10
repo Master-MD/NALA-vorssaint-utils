@@ -5,6 +5,7 @@
 mod codegen;
 mod lyrics;
 mod mutations;
+mod package;
 mod sheriff;
 mod spec;
 
@@ -30,12 +31,14 @@ fn find_repo_root() -> PathBuf {
 
 fn usage() {
     eprintln!(
-        "nala-deck-dev v3.5.0 — 100% Pure Safe Rust (0% Python, 0 crates)\n\
+        "nala-deck-dev v{} — 100% Pure Safe Rust (0% Python, 0 crates)\n\
          Usage:\n\
            nala-deck-dev generate-tests [--output DIR]\n\
            nala-deck-dev mutate [--filter SUBSTR]\n\
            nala-deck-dev check-lyrics [--all] [--metrics] [--title TITLE]\n\
-           nala-deck-dev sheriff-audit [--strict]\n"
+           nala-deck-dev pack-deb --arch amd64|arm64 --bin PATH --mcp PATH [--icon PNG] --out DEB\n\
+           nala-deck-dev sheriff-audit [--strict] [--check-binaries]\n",
+        env!("CARGO_PKG_VERSION")
     );
 }
 
@@ -74,9 +77,11 @@ fn main() -> ExitCode {
             mutations::run(&root, filter.as_deref())
         }
         "check-lyrics" => lyrics::run(&root, &args[1..]),
+        "pack-deb" => package::pack_deb(&root, &args[1..]),
         "sheriff-audit" => {
             let strict = args.iter().any(|a| a == "--strict");
-            sheriff::run(&root, strict)
+            let check_binaries = args.iter().any(|a| a == "--check-binaries");
+            sheriff::run(&root, strict, check_binaries)
         }
         "-h" | "--help" => {
             usage();
