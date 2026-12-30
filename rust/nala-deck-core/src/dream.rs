@@ -5,6 +5,7 @@
 //! NALA Dream / REA / RSI Proposal Matrix, NCSP v2.5 Snapshots & Multi-IDE Prompt Studio.
 
 use crate::hal::config_dir;
+use crate::security::is_blocked_metadata_host;
 use crate::{NALA_DECK_VERSION, fnv1a64, json_escape};
 use std::fs;
 use std::io::{Read, Write};
@@ -69,10 +70,10 @@ pub fn proposals() -> Vec<DreamProposal> {
         },
         DreamProposal {
             id: "DECK-RSI-05",
-            title: "Local-Only 12-Tool MCP Bridge (Stdio & 127.0.0.1)",
+            title: "Local-Only 14-Tool MCP Bridge (Stdio & 127.0.0.1)",
             risk: "R1",
             delta_perf: "< 0.5 ms Tool-Antwortzeit in Pure Safe Rust",
-            delta_features: "12 sichere MCP-Tools (Telemetry, Ports, Audio, Fuzzy, URL, NCSP, Dream)",
+            delta_features: "14 sichere MCP-Tools (Telemetry, TCP+UDP Ports, Audio, Fuzzy, URL, SSRF-Audit, Council, NCSP, Dream)",
             delta_security: "Strikt lokal (Stdio / 127.0.0.1), Session-Token, Zero-Cloud",
             status: "ACTIVE",
             summary: "Verbindet NALA Deck Tri-OS nativ mit Antigravity, ZCode, Codex & OpenCode.",
@@ -104,8 +105,38 @@ pub fn proposals() -> Vec<DreamProposal> {
             delta_perf: "0 Cloud-Tokens: nutzt lokales 127.0.0.1 Ollama / NALA_SWITCHYARD_URL",
             delta_features: "On-Demand Dream-Scan + Loesungs- & Delta-Matrix + 4-IDE Prompts",
             delta_security: "Opt-in via Env/Config, 2s Timeout, 0 hardcoded Cluster-IPs",
-            status: "READY_2CLICK",
+            status: "ACTIVE",
             summary: "Verbindet den Dream-Tab lokal mit vorhandenen NALA-Ressourcen fuer eigene RSI-Laeufe.",
+        },
+        DreamProposal {
+            id: "DECK-RSI-09",
+            title: "Upstream v3.4.7 Hybrid Sync + Finder New File + 18 Locales + UDP-HAL",
+            risk: "R1",
+            delta_perf: "228 Live-Contracts (+9), 379 Mutations (+30), weniger AX/CPU-Last",
+            delta_features: "Finder New File Extension, Audio-Only Recorder, TCP+UDP Ports, ca/cs/nl (18 Sprachen)",
+            delta_security: "0.0% Python (focus_without_raise.py & .py komplett eliminiert), TRADEMARKS.md sauber",
+            status: "ACTIVE",
+            summary: "Voller v3.4.7 Upstream-Sync inkl. 60+ macOS-27/Sequoia-Bugfixes und Tri-OS UDP-Paritaet.",
+        },
+        DreamProposal {
+            id: "DECK-RSI-10",
+            title: "sHeriFF v2 Security Pack (256-Bit CSPRNG + DNS-Rebinding + CSP + IPv6 SSRF)",
+            risk: "R0",
+            delta_perf: "0 FD-Leaks, 5s Slowloris-Timeouts, 64-Header/16 KiB Cap",
+            delta_features: "Neues MCP-Tool deck_security_audit_url & Host-Header Allowlist",
+            delta_security: "256-Bit OS-CSPRNG CSRF, CSP, blockiert fe80:: / fd00:ec2::254 / ::ffff:169.254.169.254",
+            status: "ACTIVE",
+            summary: "Schliesst DNS-Rebinding-, Slowloris-, CSRF-Entropie- und IPv6-IMDSv2-SSRF-Vektoren.",
+        },
+        DreamProposal {
+            id: "DECK-RSI-11",
+            title: "nala-triple-council-rs + Gate-7 Deep Zero-PII Release Pipeline",
+            risk: "R0",
+            delta_perf: "ZERO_MODEL_EVICTION, Single-Chamber-Retry, 0 Doppel-Laeufe",
+            delta_features: "MCP-Tool deck_council_probe + automatischer Gate-7 Deep-Audit vor GitHub-Push",
+            delta_security: "SHA-256 Council-Receipt & Archive-Zero-PII-Zertifizierung",
+            status: "READY_2CLICK",
+            summary: "Integriert das offizielle NALA 3-Kammer-Council & Gate-7 direkt in den Release-Prozess.",
         },
     ]
 }
@@ -217,9 +248,22 @@ pub fn run_local_council_probe(endpoint_opt: Option<&str>) -> String {
         .unwrap_or("127.0.0.1:11434")
         .to_string();
 
+    let host_only = if host_port.starts_with('[') {
+        host_port.trim_start_matches('[').split(']').next().unwrap_or("")
+    } else {
+        host_port.split(':').next().unwrap_or("")
+    };
+    if is_blocked_metadata_host(host_only) {
+        return format!(
+            "{{\"online\":false,\"endpoint\":{},\"mode\":\"blocked-ssrf-metadata\"}}",
+            json_escape(&host_port)
+        );
+    }
+
     if let Ok(addr) = host_port.parse() {
         if let Ok(mut stream) = TcpStream::connect_timeout(&addr, Duration::from_millis(800)) {
             let _ = stream.set_read_timeout(Some(Duration::from_millis(1200)));
+            let _ = stream.set_write_timeout(Some(Duration::from_millis(800)));
             let req = format!(
                 "GET /v1/models HTTP/1.1\r\nHost: {host_port}\r\nConnection: close\r\n\r\n"
             );

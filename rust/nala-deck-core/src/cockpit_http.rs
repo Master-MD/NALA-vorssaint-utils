@@ -16,12 +16,17 @@ use crate::hal::{
 };
 use crate::mcp_tools::{extract_json_str, handle_jsonrpc_line};
 use crate::security::{
-    MAX_BODY_BYTES, constant_time_eq, generate_session_token, security_headers_block,
+    MAX_BODY_BYTES, constant_time_eq, generate_session_token, is_allowed_localhost_host,
+    security_headers_block,
 };
 use crate::url_clean::clean_url;
 use crate::{NALA_DECK_VERSION, json_escape};
 use std::io::{BufRead, BufReader, Read, Write};
 use std::net::{TcpListener, TcpStream};
+use std::time::Duration;
+
+const MAX_HEADERS: usize = 64;
+const MAX_HEADER_BYTES: usize = 16_384;
 
 pub fn bind_localhost(preferred_port: u16) -> Result<(TcpListener, u16), String> {
     if let Ok(l) = TcpListener::bind(("127.0.0.1", preferred_port)) {
@@ -67,6 +72,8 @@ fn write_response(
 }
 
 fn handle_connection(mut stream: TcpStream, session_token: &str) {
+    let _ = stream.set_read_timeout(Some(Duration::from_secs(5)));
+    let _ = stream.set_write_timeout(Some(Duration::from_secs(5)));
     let Ok(cloned) = stream.try_clone() else {
         return;
     };
@@ -85,10 +92,25 @@ fn handle_connection(mut stream: TcpStream, session_token: &str) {
 
     let mut content_length: usize = 0;
     let mut req_token = String::new();
+    let mut req_host = String::new();
+    let mut header_count = 0usize;
+    let mut header_bytes = 0usize;
     loop {
         let mut hline = String::new();
-        if reader.read_line(&mut hline).unwrap_or(0) == 0 {
+        let read_n = reader.read_line(&mut hline).unwrap_or(0);
+        if read_n == 0 {
             break;
+        }
+        header_count += 1;
+        header_bytes += read_n;
+        if header_count > MAX_HEADERS || header_bytes > MAX_HEADER_BYTES {
+            write_response(
+                &mut stream,
+                "431 Request Header Fields Too Large",
+                "application/json; charset=utf-8",
+                b"{\"error\":\"HTTP 431 Header limit exceeded\"}",
+            );
+            return;
         }
         let trimmed = hline.trim();
         if trimmed.is_empty() {
@@ -99,8 +121,20 @@ fn handle_connection(mut stream: TcpStream, session_token: &str) {
                 content_length = v.trim().parse::<usize>().unwrap_or(0);
             } else if k.eq_ignore_ascii_case("x-nala-token") {
                 req_token = v.trim().to_string();
+            } else if k.eq_ignore_ascii_case("host") {
+                req_host = v.trim().to_string();
             }
         }
+    }
+
+    if !req_host.is_empty() && !is_allowed_localhost_host(&req_host) {
+        write_response(
+            &mut stream,
+            "403 Forbidden",
+            "application/json; charset=utf-8",
+            b"{\"error\":\"Blocked non-localhost Host header (DNS-Rebinding guard)\"}",
+        );
+        return;
     }
 
     if content_length > MAX_BODY_BYTES {
@@ -231,5 +265,8 @@ mod tests {
         assert!(html.contains("abc123token"));
         assert!(!html.contains("cdn."));
         assert!(html.contains("Wollen Sie wirklich?"));
+        assert!(security_headers_block().contains("Content-Security-Policy:"));
+        assert!(is_allowed_localhost_host("127.0.0.1:18745"));
+        assert!(!is_allowed_localhost_host("attacker.example:18745"));
     }
 }

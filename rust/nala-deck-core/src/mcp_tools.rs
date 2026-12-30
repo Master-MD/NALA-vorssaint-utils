@@ -2,15 +2,16 @@
 // Copyright (C) 2026 NALA / NoFoCuS Digital Works · Based on Vorssaint
 #![forbid(unsafe_code)]
 
-//! Shared 12-Tool JSON-RPC 2.0 MCP Server Core (Stdio & HTTP `POST /api/mcp`).
+//! Shared 14-Tool JSON-RPC 2.0 MCP Server Core (Stdio & HTTP `POST /api/mcp`).
 
 use crate::agents::{discover_nala_apps, discovered_apps_json};
-use crate::dream::{compile_ide_prompt, create_ncsp_snapshot, proposals_json};
+use crate::dream::{compile_ide_prompt, create_ncsp_snapshot, proposals_json, run_local_council_probe};
 use crate::fuzzy::fuzzy_score;
 use crate::hal::{
     audio_state_json, audio_status_and_mic_mute, list_listening_ports, ports_json, read_telemetry,
     telemetry_json, tri_os_capabilities_json,
 };
+use crate::security::is_safe_open_url;
 use crate::url_clean::clean_url;
 use crate::{NALA_DECK_VERSION, fnv1a64, json_escape};
 
@@ -94,14 +95,16 @@ pub fn tools_list_json() -> &'static str {
 {"name":"deck_fnv1a_hash","description":"Computes a 64-bit FNV-1a hex fingerprint","inputSchema":{"type":"object","properties":{"text":{"type":"string"}},"required":["text"]}},
 {"name":"deck_dream_proposals","description":"Returns the NALA Deck Tri-OS Dream/REA/RSI solution & delta overview matrix","inputSchema":{"type":"object","properties":{}}},
 {"name":"deck_compile_ide_prompt","description":"Compiles a TheStandart + NCSP v2.5 Multi-IDE prompt for Antigravity, Codex, ZCode, or OpenCode","inputSchema":{"type":"object","properties":{"tool":{"type":"string"},"proposal_id":{"type":"string"}},"required":["tool","proposal_id"]}},
-{"name":"deck_ncsp_create_snapshot","description":"Creates an atomic NCSP v2.5 snapshot record before applying a proposal","inputSchema":{"type":"object","properties":{"proposal_id":{"type":"string"}},"required":["proposal_id"]}}
+{"name":"deck_ncsp_create_snapshot","description":"Creates an atomic NCSP v2.5 snapshot record before applying a proposal","inputSchema":{"type":"object","properties":{"proposal_id":{"type":"string"}},"required":["proposal_id"]}},
+{"name":"deck_security_audit_url","description":"Runs sHeriFF v2 SSRF/IMDSv2/CRLF safety audit and O(N) tracking parameter cleanup on a URL","inputSchema":{"type":"object","properties":{"url":{"type":"string"}},"required":["url"]}},
+{"name":"deck_council_probe","description":"Probes local NALA GPU LLM endpoint (opt-in, metadata-SSRF blocked, zero hardcoded IPs)","inputSchema":{"type":"object","properties":{"endpoint":{"type":"string"}}}}
 ]}"#
 }
 
 pub fn call_tool_text(name: &str, payload: &str) -> Result<String, String> {
     match name {
         "deck_version_info" => Ok(format!(
-            "{{\"name\":\"NALA Deck\",\"version\":\"{NALA_DECK_VERSION}\",\"os\":\"{}\",\"arch\":\"{}\",\"python_percent\":0.0,\"unsafe_code\":false,\"tools_count\":12}}",
+            "{{\"name\":\"NALA Deck\",\"version\":\"{NALA_DECK_VERSION}\",\"os\":\"{}\",\"arch\":\"{}\",\"python_percent\":0.0,\"unsafe_code\":false,\"tools_count\":14}}",
             std::env::consts::OS,
             std::env::consts::ARCH
         )),
@@ -137,6 +140,18 @@ pub fn call_tool_text(name: &str, payload: &str) -> Result<String, String> {
             let pid = extract_json_str(payload, "proposal_id")
                 .unwrap_or_else(|| "DECK-RSI-01".to_string());
             create_ncsp_snapshot(&pid)
+        }
+        "deck_security_audit_url" => {
+            let u = extract_json_str(payload, "url").unwrap_or_default();
+            let safe = is_safe_open_url(&u);
+            Ok(format!(
+                "{{\"safe\":{safe},\"cleaned\":{}}}",
+                json_escape(&clean_url(&u))
+            ))
+        }
+        "deck_council_probe" => {
+            let ep = extract_json_str(payload, "endpoint");
+            Ok(run_local_council_probe(ep.as_deref()))
         }
         other => Err(format!("unknown tool: {other}")),
     }
@@ -183,15 +198,27 @@ mod tests {
     use super::*;
 
     #[test]
-    fn mcp_lists_all_12_tools_and_executes_telemetry() {
+    fn mcp_lists_all_14_tools_and_executes_telemetry() {
         let list_resp =
             handle_jsonrpc_line(r#"{"jsonrpc":"2.0","id":1,"method":"tools/list"}"#).unwrap();
         assert!(list_resp.contains("deck_os_telemetry"));
         assert!(list_resp.contains("deck_ncsp_create_snapshot"));
+        assert!(list_resp.contains("deck_security_audit_url"));
+        assert!(list_resp.contains("deck_council_probe"));
         let tel_resp = handle_jsonrpc_line(
             r#"{"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"deck_os_telemetry","arguments":{}}}"#,
         )
         .unwrap();
         assert!(tel_resp.contains("cpu_cores"));
+        let sec_bad = handle_jsonrpc_line(
+            r#"{"jsonrpc":"2.0","id":3,"method":"tools/call","params":{"name":"deck_security_audit_url","arguments":{"url":"http://[fd00:ec2::254]/latest/meta-data"}}}"#,
+        )
+        .unwrap();
+        assert!(sec_bad.contains("\\\"safe\\\":false"));
+        let probe_bad = handle_jsonrpc_line(
+            r#"{"jsonrpc":"2.0","id":4,"method":"tools/call","params":{"name":"deck_council_probe","arguments":{"endpoint":"169.254.169.254:80"}}}"#,
+        )
+        .unwrap();
+        assert!(probe_bad.contains("blocked-ssrf-metadata"));
     }
 }

@@ -411,20 +411,23 @@ pub fn telemetry_json(t: &SystemTelemetry) -> String {
 pub fn list_listening_ports() -> Vec<PortEntry> {
     #[cfg(target_os = "linux")]
     {
-        let mut entries = parse_linux_proc_net("/proc/net/tcp", "TCP", false);
-        entries.extend(parse_linux_proc_net("/proc/net/tcp6", "TCP6", true));
-        entries.sort_by_key(|e| e.port);
+        // 0A = TCP_LISTEN, 07 = UDP_CLOSE (waiting/bound UDP socket in /proc/net/udp*)
+        let mut entries = parse_linux_proc_net("/proc/net/tcp", "TCP", false, "0A");
+        entries.extend(parse_linux_proc_net("/proc/net/tcp6", "TCP6", true, "0A"));
+        entries.extend(parse_linux_proc_net("/proc/net/udp", "UDP", false, "07"));
+        entries.extend(parse_linux_proc_net("/proc/net/udp6", "UDP6", true, "07"));
+        entries.sort_by_key(|e| (e.port, e.protocol.clone()));
         entries.dedup_by(|a, b| a.port == b.port && a.protocol == b.protocol && a.local_addr == b.local_addr);
         return entries;
     }
     #[cfg(target_os = "macos")]
     {
+        let mut entries = Vec::new();
         if let Ok(out) = Command::new("lsof")
             .args(["-iTCP", "-sTCP:LISTEN", "-P", "-n"])
             .output()
         {
             let text = String::from_utf8_lossy(&out.stdout);
-            let mut entries = Vec::new();
             for line in text.lines().skip(1) {
                 let cols: Vec<&str> = line.split_whitespace().collect();
                 if cols.len() >= 9 {
@@ -444,23 +447,51 @@ pub fn list_listening_ports() -> Vec<PortEntry> {
                     }
                 }
             }
-            entries.sort_by_key(|e| e.port);
-            return entries;
         }
-        return Vec::new();
+        if let Ok(out) = Command::new("lsof")
+            .args(["-iUDP", "-P", "-n"])
+            .output()
+        {
+            let text = String::from_utf8_lossy(&out.stdout);
+            for line in text.lines().skip(1) {
+                let cols: Vec<&str> = line.split_whitespace().collect();
+                if cols.len() >= 9 {
+                    let name_col = cols[8];
+                    if name_col.contains("->") {
+                        continue;
+                    }
+                    let proc_name = cols[0].to_string();
+                    let pid = cols[1].parse::<u32>().ok();
+                    if let Some((addr, port_s)) = name_col.rsplit_once(':') {
+                        if let Ok(port) = port_s.parse::<u16>() {
+                            entries.push(PortEntry {
+                                protocol: "UDP".to_string(),
+                                local_addr: addr.to_string(),
+                                port,
+                                pid,
+                                process: proc_name,
+                            });
+                        }
+                    }
+                }
+            }
+        }
+        entries.sort_by_key(|e| (e.port, e.protocol.clone()));
+        entries.dedup_by(|a, b| a.port == b.port && a.protocol == b.protocol && a.local_addr == b.local_addr);
+        return entries;
     }
     #[cfg(target_os = "windows")]
     {
-        if let Ok(out) = Command::new("netstat").args(["-ano", "-p", "tcp"]).output() {
+        if let Ok(out) = Command::new("netstat").args(["-ano"]).output() {
             let text = String::from_utf8_lossy(&out.stdout);
             let mut entries = Vec::new();
             for line in text.lines() {
                 let cols: Vec<&str> = line.split_whitespace().collect();
-                if cols.len() >= 5 && cols[3].eq_ignore_ascii_case("LISTENING") {
+                if cols.len() >= 5 && cols[0].eq_ignore_ascii_case("TCP") && cols[3].eq_ignore_ascii_case("LISTENING") {
                     if let Some((addr, port_s)) = cols[1].rsplit_once(':') {
                         if let Ok(port) = port_s.parse::<u16>() {
                             entries.push(PortEntry {
-                                protocol: cols[0].to_string(),
+                                protocol: "TCP".to_string(),
                                 local_addr: addr.to_string(),
                                 port,
                                 pid: cols[4].parse::<u32>().ok(),
@@ -468,9 +499,22 @@ pub fn list_listening_ports() -> Vec<PortEntry> {
                             });
                         }
                     }
+                } else if cols.len() >= 4 && cols[0].eq_ignore_ascii_case("UDP") && cols[2] == "*:*" {
+                    if let Some((addr, port_s)) = cols[1].rsplit_once(':') {
+                        if let Ok(port) = port_s.parse::<u16>() {
+                            entries.push(PortEntry {
+                                protocol: "UDP".to_string(),
+                                local_addr: addr.to_string(),
+                                port,
+                                pid: cols[3].parse::<u32>().ok(),
+                                process: "win-pid".to_string(),
+                            });
+                        }
+                    }
                 }
             }
-            entries.sort_by_key(|e| e.port);
+            entries.sort_by_key(|e| (e.port, e.protocol.clone()));
+            entries.dedup_by(|a, b| a.port == b.port && a.protocol == b.protocol && a.local_addr == b.local_addr);
             return entries;
         }
         return Vec::new();
@@ -482,15 +526,14 @@ pub fn list_listening_ports() -> Vec<PortEntry> {
 }
 
 #[cfg(target_os = "linux")]
-fn parse_linux_proc_net(path: &str, proto: &str, is_v6: bool) -> Vec<PortEntry> {
+fn parse_linux_proc_net(path: &str, proto: &str, is_v6: bool, listen_state: &str) -> Vec<PortEntry> {
     let Ok(txt) = fs::read_to_string(path) else {
         return Vec::new();
     };
     let mut out = Vec::new();
     for line in txt.lines().skip(1) {
         let cols: Vec<&str> = line.split_whitespace().collect();
-        if cols.len() < 4 || cols[3] != "0A" {
-            // 0A = TCP_LISTEN
+        if cols.len() < 4 || cols[3] != listen_state {
             continue;
         }
         let Some((hex_ip, hex_port)) = cols[1].split_once(':') else {
@@ -745,8 +788,11 @@ mod tests {
         assert!(!t.os_name.is_empty());
         let json = telemetry_json(&t);
         assert!(json.contains("\"cpu_cores\""));
+        let start = std::time::Instant::now();
         let ports = list_listening_ports();
+        let elapsed = start.elapsed();
         let pjson = ports_json(&ports);
         assert!(pjson.starts_with('['));
+        assert!(elapsed.as_secs() < 5, "port scan exceeded safety bound: {elapsed:?}");
     }
 }

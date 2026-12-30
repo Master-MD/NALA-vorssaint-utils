@@ -30,8 +30,6 @@ if [[ ! -d "$APP" ]]; then
     echo "✗ $APP not found — run ./build.sh first" >&2
     exit 1
 fi
-xattr -cr "$APP"
-codesign --verify --deep --strict "$APP"
 
 VERSION="$(/usr/libexec/PlistBuddy -c 'Print CFBundleShortVersionString' "$APP/Contents/Info.plist")"
 OUT="dist/NALA-Deck-$VERSION.dmg"
@@ -41,7 +39,7 @@ swift Tools/MakeDMGBackground.swift build/dmg-background.png
 
 echo "▸ Staging DMG contents…"
 STAGING="$(mktemp -d)"
-ditto "$APP" "$STAGING/$APP_NAME.app"
+ditto --norsrc --noextattr "$APP" "$STAGING/$APP_NAME.app"
 xattr -cr "$STAGING/$APP_NAME.app"
 codesign --verify --deep --strict "$STAGING/$APP_NAME.app"
 ln -s /Applications "$STAGING/Applications"

@@ -1,5 +1,5 @@
 NALA_MUTATIONS_SPEC_V1
-349
+379
 42
 call audio protection is absent by default
 5
@@ -15,6 +15,20 @@ Sources/Vorssaint/Services/Audio/MixerRoutingSupport.swift
 
 73
 com.hnc.Discord cannot be tapped by saved gain or routing while protected
+35
+a playing app loses its tap at 100%
+5
+mixer
+58
+Sources/Vorssaint/Services/Audio/MixerRoutingSupport.swift
+59
+        isUnity(volume) && isPlaying && engineMatchesRoute
+
+14
+        false
+
+91
+a playing app keeps its tap when the slider passes through 100%, so the sound does not drop
 49
 call audio protection accepts an old engine build
 5
@@ -85,11 +99,15 @@ screenshot OCR reuses a request generation
 screenshots
 61
 Sources/Vorssaint/Services/QuickTools/ScreenTextService.swift
-57
+179
         recognitionGeneration += 1
-        let generation
-22
-        let generation
+        let generation = recognitionGeneration
+        let pasteboardChangeCount = NSPasteboard.general.changeCount
+        let removeLineBreaks
+144
+        let generation = recognitionGeneration
+        let pasteboardChangeCount = NSPasteboard.general.changeCount
+        let removeLineBreaks
 58
 only the latest OCR request copies, with newestFirst=false
 48
@@ -1285,6 +1303,219 @@ Sources/Vorssaint/Services/Recorder/RecorderExporter.swift
         guard true else {
 61
 video export progress reaches the editor a few times a second
+42
+a saved video waits on the careful encoder
+8
+recorder
+58
+Sources/Vorssaint/Services/Recorder/RecorderExporter.swift
+72
+        for effort in [EncoderEffort.preferred(for: quality), .plain] {
+
+46
+        for effort in [EncoderEffort.plain] {
+
+89
+a saved video takes the fast encoder settings when the writer and the encoder accept them
+39
+the fast export stops reordering frames
+8
+recorder
+58
+Sources/Vorssaint/Services/Recorder/RecorderExporter.swift
+67
+            AVVideoAllowFrameReorderingKey: effort.reordersFrames,
+
+51
+            AVVideoAllowFrameReorderingKey: false,
+
+76
+a saved video asks the encoder to put speed first and lets it reorder frames
+47
+High hurries the encoder like the other presets
+8
+recorder
+58
+Sources/Vorssaint/Services/Recorder/RecorderExporter.swift
+66
+            quality.prioritizesEncodingSpeed ? .quick : .thorough
+
+19
+            .quick
+
+64
+High asks for the encoder's full care and lets it reorder frames
+22
+Fast saves every frame
+8
+recorder
+57
+Sources/Vorssaint/Services/Recorder/RecorderSupport.swift
+67
+        quality == .fast ? min(fastFrameRate, captured) : captured
+
+17
+        captured
+
+47
+Fast saves a 60 frames a second recording at 30
+43
+Fast gives the frames it keeps no more bits
+8
+recorder
+57
+Sources/Vorssaint/Services/Recorder/RecorderSupport.swift
+35
+        saved < captured ? 1.5 : 1
+
+10
+        1
+
+54
+Fast gives each frame it keeps half as many bits again
+56
+the pointer is solved at the rate the file is written at
+8
+recorder
+58
+Sources/Vorssaint/Services/Recorder/RecorderExporter.swift
+203
+                                             frameRate: frameRate,
+                                             duration: duration,
+                                             outputScale: outputScale)
+
+209
+                                             frameRate: outputFrameRate,
+                                             duration: duration,
+                                             outputScale: outputScale)
+
+61
+Fast at half speed moves the pointer in every frame it writes
+61
+the export never says what rate the recording was captured at
+8
+recorder
+58
+Sources/Vorssaint/Services/Recorder/RecorderExporter.swift
+80
+                                                  capturedFrameRate: frameRate,
+
+86
+                                                  capturedFrameRate: outputFrameRate,
+
+68
+the export tells the settings the rate the recording was captured at
+42
+the H.264 fallback gives Fast no more bits
+8
+recorder
+58
+Sources/Vorssaint/Services/Recorder/RecorderExporter.swift
+79
+                             codec: .h264, effort: .plain, bitScale: bitScale)
+
+72
+                             codec: .h264, effort: .plain, bitScale: 1)
+
+66
+Fast keeps its extra bits a frame on the settings it falls back to
+58
+Settings shows a preset it does not know as nothing picked
+8
+recorder
+58
+Sources/Vorssaint/UI/Settings/ScreenRecorderSettings.swift
+96
+                                get: { RecorderSupport.sanitizedQuality(qualityRaw).rawValue },
+
+53
+                                get: { qualityRaw },
+
+59
+Settings shows a stored preset it does not know as Balanced
+44
+a menu names a preset without what it trades
+8
+recorder
+44
+Sources/Vorssaint/Core/RecorderStrings.swift
+61
+        "\(qualityTitle(quality)) (\(qualityHint(quality)))"
+
+30
+        qualityTitle(quality)
+
+54
+a menu lists high by its name and what it trades in en
+46
+the encoder probe ignores what the export asks
+8
+recorder
+56
+Sources/Vorssaint/Services/Recorder/RecorderWriter.swift
+128
+            guard VTSessionSetProperty(session, key: key, value: value as CFTypeRef) == noErr
+            else { return false }
+
+83
+            _ = VTSessionSetProperty(session, key: key, value: value as CFTypeRef)
+
+94
+an encoder that does not take a request is a refusal, not a file that fails on its first frame
+52
+a recording does not say the rate it was captured at
+8
+recorder
+56
+Sources/Vorssaint/Services/Recorder/RecorderWriter.swift
+85
+            input.metadata = RecorderCaptureRate.trackMetadata(frameRate: frameRate)
+
+0
+
+67
+a recording made at 30 that rested says the rate it was captured at
+55
+a recording's rate is read from the average of its file
+8
+recorder
+61
+Sources/Vorssaint/Services/Recorder/RecorderComposition.swift
+40
+        if let stored { return stored }
+
+0
+
+68
+a recording's own word on its rate outweighs the average of its file
+74
+a recording that ended on a still screen is saved without its last seconds
+8
+recorder
+58
+Sources/Vorssaint/Services/Recorder/RecorderExporter.swift
+35
+                    picture.next()
+
+55
+                    videoOutput.copyNextSampleBuffer()
+
+62
+recording that ended on a still screen lasts as long as it did
+60
+a rest at the end of a recording is closed by a single frame
+8
+recorder
+58
+Sources/Vorssaint/Services/Recorder/RecorderExporter.swift
+60
+        let lower = max(last + 1, frames - steadyEndFrames)
+
+46
+        let lower = max(last + 1, frames - 1)
+
+100
+a recording that rested to its end has its last frame written again in each of the last eight places
 39
 missing feed loses fallback requirement
 11
@@ -1909,6 +2140,48 @@ Sources/Vorssaint/Services/Switcher/AppSwitcher.swift
 
 101
 a stand-in press replays through the tap's own routing on the tap thread, and only under secure input
+48
+the remote lookup stops at the old candidate cap
+8
+switcher
+58
+Sources/Vorssaint/Services/Switcher/AXWindowResolver.swift
+53
+    static let chosenWindowIDLimit: UInt64 = 100_000
+
+51
+    static let chosenWindowIDLimit: UInt64 = 3_000
+
+84
+a window opened late in a long session is found past the first few thousand elements
+52
+the chosen window shares the switcher's title budget
+8
+switcher
+58
+Sources/Vorssaint/Services/Switcher/AXWindowResolver.swift
+82
+                budget: searchesLonger ? chosenWindowBudget : remoteLookupBudget,
+
+44
+                budget: remoteLookupBudget,
+
+66
+the chosen window is found past the switcher's shared title budget
+36
+every lookup of one window runs long
+8
+switcher
+58
+Sources/Vorssaint/Services/Switcher/AXWindowResolver.swift
+82
+                budget: searchesLonger ? chosenWindowBudget : remoteLookupBudget,
+
+44
+                budget: chosenWindowBudget,
+
+47
+a lookup that can repeat keeps the short budget
 39
 the stand-ins skip the backward variant
 14
@@ -3385,10 +3658,10 @@ saved app volumes are not moved onto the new curve
 mixer
 37
 Sources/Vorssaint/Core/Defaults.swift
-77
-positions[id] = MixerRoutingSupport.volume(forGain: sanitizedAppVolume(gain))
-40
-positions[id] = sanitizedAppVolume(gain)
+74
+case .legacyGain, .gain: return MixerRoutingSupport.volume(forGain: level)
+37
+case .legacyGain, .gain: return level
 78
 an app saved below 100% plays exactly as loud after the update, converted once
 43
@@ -3762,6 +4035,77 @@ focusedWindowSharesRoot: target.focusedWindowSharesRoot,
 focusedWindowSharesRoot: false,
 94
 hover asks the window server whether the hovered and focused windows hang from the same window
+46
+hover focuses a window its app no longer lists
+13
+pointer-input
+75
+Sources/Vorssaint/Services/FocusFollowsMouse/FocusFollowsMouseSupport.swift
+62
+        targetWindowID == focusedWindowID || appListsTarget()
+
+13
+        true
+
+85
+hover leaves alone a window its app no longer lists, such as one that was just closed
+57
+hover names a target without asking the app's window list
+13
+pointer-input
+75
+Sources/Vorssaint/Services/FocusFollowsMouse/FocusFollowsMouseService.swift
+97
+            appListsTarget: { AXWindowResolver.element(for: windowID, in: application) != nil })
+
+38
+            appListsTarget: { true })
+
+80
+hover asks the app's window list for the hovered window before it names a target
+42
+a closed window resolves for the activator
+8
+switcher
+58
+Sources/Vorssaint/Services/Switcher/AXWindowResolver.swift
+206
+        guard !SpaceWindowBridge.unlistedWindowWasClosed(windowID, ownerPID: pid,
+                                                         isMinimized: { isMinimized(element) })
+        else { return nil }
+
+0
+
+82
+a window its app closed and kept resolves to nothing, so nothing can raise it back
+66
+a window with an unknown minimized state is taken for a closed one
+14
+switcher-model
+57
+Sources/Vorssaint/Services/Switcher/SpaceHopSupport.swift
+38
+        return isMinimized() == false
+
+37
+        return isMinimized() != true
+
+90
+a minimized window, or one whose minimized state is unknown, is not taken for a closed one
+55
+the bridge takes a hidden app's windows for closed ones
+14
+switcher-model
+59
+Sources/Vorssaint/Services/Switcher/SpaceWindowBridge.swift
+94
+            appIsHidden: NSRunningApplication(processIdentifier: ownerPID)?.isHidden == true,
+
+32
+            appIsHidden: false,
+
+146
+the bridge decides a closed window from the window server's ordering and tags, and asks the window only for a minimized state the tags do not give
 50
 a pop-up's root stops at the overlay it hangs from
 13
@@ -4532,16 +4876,101 @@ Sources/Vorssaint/Services/Recorder/RecorderGIFWriter.swift
 
 61
 a saved GIF gets the same permissions as any other saved file
+41
+the boost range leaves the loudness curve
+5
+mixer
+58
+Sources/Vorssaint/Services/Audio/MixerRoutingSupport.swift
+36
+        return Float(level * level)
+
+56
+        return Float(level < 1 ? level * level : level)
+
+55
+the slider is as steep just above 100% as just below it
+56
+boosted positions keep the linear boost after the update
+5
+mixer
+37
+Sources/Vorssaint/Core/Defaults.swift
+91
+case .linearBoostPosition: return MixerRoutingSupport.volume(forLinearBoostPosition: level)
+39
+case .linearBoostPosition: return level
+61
+a boosted app plays exactly as loud as before, converted once
 48
 a backup carries app volumes as slider positions
 5
 mixer
 50
 Sources/Vorssaint/Core/SettingsBackupSupport.swift
-48
-        settings = exportedAppVolumes(settings)
+66
+return exportedAppVolumes(portableThumbnailPauseLists(exceptions))
+46
+return portableThumbnailPauseLists(exceptions)
+73
+a backup saves app volumes as the gains 3.4.1 plays, at the same loudness
+47
+the Quick toggles tab holds the menu panel open
+9
+utilities
+56
+Sources/Vorssaint/UI/MenuPanel/QuickTogglesSection.swift
+138
+            QuickTogglesList(editing: editing, draggingItem: $draggingItem) {
+                appDelegate()?.closePopover()
+            }
+
+221
+            QuickTogglesList(editing: editing, draggingItem: $draggingItem) {
+                appDelegate()?.closePopover()
+            }
+            .onAppear { PanelInteractionState.shared.viewKeepsPopoverOpen = true }
+
+74
+the Quick toggles tab never holds the menu panel open against a click away
+58
+the Trash confirmation leaves the menu panel free to close
+9
+utilities
+63
+Sources/Vorssaint/Services/QuickTools/QuickTogglesService.swift
+52
+        interaction.isPresentingPopoverModal = true
 
 0
 
-73
-a backup saves app volumes as the gains 3.4.1 plays, at the same loudness
+82
+the menu panel waits behind the Trash confirmation and is released once it answers
+50
+Mission Control takes the island from under a file
+5
+notch
+54
+Sources/Vorssaint/Services/Notch/NotchWindowHost.swift
+66
+        guard concealedForMissionControl || !holdsFileDrop else {
+
+26
+        guard true else {
+
+85
+an overview that opens under an accepted file leaves the island up and reads no frame
+45
+a file no longer in the hand holds the island
+5
+shelf
+54
+Sources/Vorssaint/Services/Notch/NotchWindowHost.swift
+56
+        acceptingDrag && pressedMouseButtons() & 1 != 0
+
+22
+        acceptingDrag
+
+57
+an accepted file no button holds does not hold the island

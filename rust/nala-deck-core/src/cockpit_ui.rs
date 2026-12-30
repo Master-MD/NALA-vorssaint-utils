@@ -93,7 +93,7 @@ select,input,textarea{background:var(--card);color:var(--text);border:1px solid 
       <button data-view="net"><span data-i18n="nav_net">Audio &amp; Ports</span><span class="pill">TCP</span></button>
       <button data-view="apps"><span data-i18n="nav_apps">Quick-Open &amp; KI</span><span class="pill">NALA</span></button>
       <button data-view="dream"><span data-i18n="nav_dream">Dream / REA / RSI</span><span class="pill">2-Click</span></button>
-      <button data-view="mcp"><span data-i18n="nav_mcp">sHeriFF &amp; MCP</span><span class="pill">12 Tools</span></button>
+      <button data-view="mcp"><span data-i18n="nav_mcp">sHeriFF &amp; MCP</span><span class="pill">14 Tools</span></button>
     </nav>
     <div style="margin-top:auto;font-size:11.5px;color:var(--muted);padding:6px 8px;border-top:1px solid var(--border)">
       <div>Pure Safe Rust · #![forbid(unsafe_code)]</div>
@@ -222,7 +222,7 @@ select,input,textarea{background:var(--card);color:var(--text);border:1px solid 
         </ul>
       </div>
       <div class="card">
-        <strong>🔌 12-Tool Stdio MCP Config (nala-deck --stdio-mcp)</strong>
+        <strong>🔌 14-Tool Stdio MCP Config (nala-deck --stdio-mcp)</strong>
         <pre id="mcp-json" class="mono" style="background:var(--card);padding:10px;border-radius:8px;overflow:auto;font-size:12px"></pre>
         <button class="btn btn-primary" onclick="copyMcp()">MCP Config kopieren</button>
       </div>

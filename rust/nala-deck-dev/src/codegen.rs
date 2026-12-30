@@ -19,6 +19,13 @@ enum Expr {
         scope: Option<String>,
         closing: String,
     },
+    DeclOverloads {
+        path: String,
+        prefix: String,
+        scope: Option<String>,
+        closing: String,
+        overloads: usize,
+    },
     ReadFile(String),
     Concat(Vec<Expr>),
     Replace {
@@ -55,6 +62,20 @@ fn parse_expr(r: &mut SpecReader<'_>) -> Result<Expr, String> {
                 prefix,
                 scope,
                 closing,
+            })
+        }
+        "DECL_OVERLOADS" => {
+            let path = r.read_str()?;
+            let prefix = r.read_str()?;
+            let scope = r.read_opt_str()?;
+            let closing = r.read_str()?;
+            let overloads = r.read_usize()?;
+            Ok(Expr::DeclOverloads {
+                path,
+                prefix,
+                scope,
+                closing,
+                overloads,
             })
         }
         "READ" => Ok(Expr::ReadFile(r.read_str()?)),
@@ -135,6 +156,7 @@ impl<'a> EvalCtx<'a> {
         prefix: &str,
         scope: Option<&str>,
         closing: &str,
+        overloads: Option<usize>,
     ) -> Result<String, String> {
         let text = self.read_cached(path)?;
         let lines: Vec<&str> = text.split_inclusive('\n').collect();
@@ -163,7 +185,17 @@ impl<'a> EvalCtx<'a> {
         let starts: Vec<usize> = (lower..upper)
             .filter(|&i| lines[i].starts_with(prefix))
             .collect();
-        if starts.len() != 1 {
+        if let Some(expected) = overloads {
+            if starts.len() != expected {
+                return Err(format!(
+                    "Expected {} declarations {:?} in {}, found {}",
+                    expected,
+                    prefix,
+                    path,
+                    starts.len()
+                ));
+            }
+        } else if starts.len() != 1 {
             return Err(format!(
                 "Expected one declaration {:?} in {}, found {}",
                 prefix,
@@ -171,29 +203,32 @@ impl<'a> EvalCtx<'a> {
                 starts.len()
             ));
         }
-        let start = starts[0];
+
         let indent_len = prefix.len() - prefix.trim_start().len();
         let expected_end = format!("{}{}", &prefix[..indent_len], closing);
-        let end = ((start + 1)..lines.len())
-            .find(|&i| lines[i].trim_end() == expected_end)
-            .ok_or_else(|| {
-                format!(
-                    "Missing closing {:?} for declaration {:?} in {}",
-                    expected_end, prefix, path
-                )
-            })?;
-
-        let mut body = String::new();
-        for line in &lines[start..=end] {
-            body.push_str(line);
-        }
         let escaped_path = json_escape_str(path);
-        Ok(format!(
-            "#sourceLocation(file: {}, line: {})\n{}\n#sourceLocation()\n",
-            escaped_path,
-            start + 1,
-            body
-        ))
+        let mut combined = String::new();
+        for start in starts {
+            let end = ((start + 1)..lines.len())
+                .find(|&i| lines[i].trim_end() == expected_end)
+                .ok_or_else(|| {
+                    format!(
+                        "Missing closing {:?} for declaration {:?} in {}",
+                        expected_end, prefix, path
+                    )
+                })?;
+            let mut body = String::new();
+            for line in &lines[start..=end] {
+                body.push_str(line);
+            }
+            combined.push_str(&format!(
+                "#sourceLocation(file: {}, line: {})\n{}\n#sourceLocation()\n",
+                escaped_path,
+                start + 1,
+                body
+            ));
+        }
+        Ok(combined)
     }
 
     fn localization_catalog(&self) -> Result<String, String> {
@@ -271,7 +306,14 @@ impl<'a> EvalCtx<'a> {
                 prefix,
                 scope,
                 closing,
-            } => self.declaration(path, prefix, scope.as_deref(), closing),
+            } => self.declaration(path, prefix, scope.as_deref(), closing, None),
+            Expr::DeclOverloads {
+                path,
+                prefix,
+                scope,
+                closing,
+                overloads,
+            } => self.declaration(path, prefix, scope.as_deref(), closing, Some(*overloads)),
             Expr::ReadFile(path) => self.read_cached(path),
             Expr::Concat(parts) => {
                 let mut out = String::new();
@@ -385,7 +427,7 @@ pub fn extract_declaration(
     closing: &str,
 ) -> Result<String, String> {
     let mut ctx = EvalCtx::new(root);
-    ctx.declaration(path, prefix, scope, closing)
+    ctx.declaration(path, prefix, scope, closing, None)
 }
 
 pub fn run(root: &Path, output: &Path) -> Result<(), String> {
